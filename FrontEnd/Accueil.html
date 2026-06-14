@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accueil | DocExtract AI</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1e40af; --accent: #0ea5e9;
+      --bg: #f8fafc; --text: #0f172a; --muted: #475569;
+      --card: #ffffff; --shadow: 0 10px 30px rgba(15,23,42,0.08); --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 35%, #ffffff 100%);
+      line-height: 1.6;
+    }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; gap: 12px; flex-wrap: wrap;
+    }
+    .logo { font-weight: 700; font-size: 1.1rem; color: var(--primary-dark); }
+    .menu-dynamic { display: flex; gap: 10px; }
+    .menu-item { position: relative; }
+    .menu-btn {
+      background: #fff; border: 1px solid #cbd5e1; color: var(--primary-dark);
+      border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .menu-btn:hover { background: #eff6ff; }
+    .menu-dropdown {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 180px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      box-shadow: var(--shadow); padding: 6px; z-index: 30;
+    }
+    .menu-item.open .menu-dropdown { display: block; }
+    .menu-dropdown a {
+      display: block; padding: 8px 10px; border-radius: 8px;
+      text-decoration: none; color: var(--muted); font-size: 0.95rem;
+    }
+    .menu-dropdown a:hover { background: #eff6ff; color: var(--primary-dark); }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-user {
+      display: flex; align-items: center; gap: 10px; color: var(--muted);
+      cursor: pointer; padding: 6px 12px; border-radius: 8px;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .nav-user:hover { background: #eff6ff; color: var(--primary); }
+    #nav-username { font-weight: 500; font-size: 0.95rem; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ec0000);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 600; overflow: hidden; cursor: pointer; flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logout-btn {
+      background: none; border: 1px solid #cbd5e1; color: var(--muted);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .logout-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+    .hero {
+      padding: 80px 0 56px; display: grid;
+      grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center;
+    }
+    .badge {
+      display: inline-block; background: #dbeafe; color: var(--primary-dark);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 16px;
+    }
+    h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.15; }
+    .hero p { color: var(--muted); margin: 0 0 22px; max-width: 56ch; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 18px;
+      font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; box-shadow: var(--shadow); }
+    .btn-secondary { background: #fff; color: var(--primary-dark); border: 1px solid #cbd5e1; }
+    .hero-card {
+      background: var(--card); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px; border: 1px solid #e2e8f0;
+    }
+    .hero-card h3 { margin-top: 0; }
+    section { padding: 30px 0 24px; }
+    .section-title { font-size: 1.5rem; margin: 0 0 10px; }
+    .section-intro { margin: 0 0 18px; color: var(--muted); }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .card {
+      background: var(--card); border: 1px solid #e2e8f0;
+      border-radius: 14px; padding: 18px; box-shadow: 0 6px 18px rgba(15,23,42,0.05);
+    }
+    .card h4 { margin: 0 0 8px; color: var(--primary-dark); }
+    .card p  { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    .about { display: grid; gap: 16px; grid-template-columns: 1fr 1fr; }
+    footer {
+      margin-top: 36px; border-top: 1px solid #e2e8f0;
+      padding: 18px 0 28px; color: var(--muted); font-size: 0.92rem;
+    }
+    @media (max-width: 920px) {
+      .nav { flex-wrap: wrap; gap: 10px; }
+      .hero, .grid, .about { grid-template-columns: 1fr; }
+      .hero { padding-top: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">Ulmus Technologie • DocExtract AI</div>
+      <nav class="menu-dynamic" id="menu-dynamic" aria-label="Menu dynamique"></nav>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#application">Application</a>
+        <a href="#entreprise">Entreprise</a>
+        <a href="#valeurs">Valeurs</a>
+        <a href="Contact.html">Contact</a>
+      </nav>
+      <div class="nav-right">
+        <a class="nav-user" href="Profil.html" title="Voir le profil">
+          <span id="nav-username">Utilisateur</span>
+          <label class="user-avatar" title="Photo de profil">
+            <img id="user-avatar-img" src="" alt="Photo de profil" />
+          </label>
+        </a>
+        <button class="logout-btn" id="logoutBtn" title="Se déconnecter">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="application">
+      <div>
+        <span class="badge">Bienvenue sur la page d'accueil</span>
+        <h1>Une application pensée pour simplifier votre quotidien</h1>
+        <p>Notre solution centralise vos besoins, améliore la collaboration et vous aide à gagner du temps. L'IA extrait automatiquement les données de vos documents.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="index.html">Gestionnaire de fichiers + IA</a>
+          <a class="btn btn-secondary" href="#entreprise">En savoir plus sur l'entreprise</a>
+        </div>
+      </div>
+      <aside class="hero-card" aria-label="Résumé de l'application">
+        <h3>Pourquoi choisir DocExtract AI ?</h3>
+        <ul>
+          <li>Interface simple, moderne et rapide</li>
+          <li>Extraction IA automatique des données de vos documents</li>
+          <li>Base de données sécurisée avec authentification JWT</li>
+          <li>Historique complet des documents traités</li>
+        </ul>
+      </aside>
+    </section>
+
+    <section id="fonctionnalites">
+      <h2 class="section-title">Fonctionnalités principales</h2>
+      <p class="section-intro">Des outils essentiels pour mieux organiser, suivre et optimiser votre activité.</p>
+      <div class="grid">
+        <article class="card">
+          <h4>🗄️ Base de données SQLite</h4>
+          <p>Vos fichiers et historiques sont stockés en base de données persistante, séparés par utilisateur.</p>
+        </article>
+        <article class="card">
+          <h4>🤖 Extraction IA (Claude)</h4>
+          <p>L'IA analyse automatiquement vos PDF, Word et images pour en extraire les données clés et un résumé.</p>
+        </article>
+        <article class="card">
+          <h4>🔐 Authentification JWT</h4>
+          <p>Vos données sont sécurisées avec des tokens JWT. Chaque utilisateur n'accède qu'à ses propres fichiers.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="entreprise">
+      <h2 class="section-title">Notre entreprise</h2>
+      <div class="about">
+        <article class="card">
+          <h4>Qui sommes-nous ?</h4>
+          <p>Ulmus est une équipe passionnée par l'innovation digitale. Nous concevons des produits fiables, accessibles et orientés résultats.</p>
+        </article>
+        <article class="card" id="valeurs">
+          <h4>Nos valeurs</h4>
+          <p>Qualité, transparence et accompagnement. Nous mettons l'utilisateur au centre de chaque décision.</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="container">
+      © 2026 Ulmus — DocExtract AI. Contact : contact@ulmus.tn | +216 29 25 77 38
+    </div>
+  </footer>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+
+    function getToken() { return localStorage.getItem('auth_token'); }
+
+    function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('app_user'));
+        if (u?.name) document.getElementById('nav-username').textContent = u.name;
+      } catch {}
+      const av  = localStorage.getItem('app_avatar');
+      const img = document.getElementById('user-avatar-img');
+      img.src = av || `https://ui-avatars.com/api/?name=U&background=2563eb&color=fff&size=80`;
+    }
+
+    async function refreshUser() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res  = await fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const user = await res.json();
+        localStorage.setItem('app_user', JSON.stringify(user));
+        document.getElementById('nav-username').textContent = user.name;
+        if (user.avatar_data) {
+          localStorage.setItem('app_avatar', user.avatar_data);
+          document.getElementById('user-avatar-img').src = user.avatar_data;
+        }
+      } catch {}
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('app_user');
+      window.location.href = 'Login.html';
+    });
+
+    const menuConfig = [
+      { label: "Fichiers",   links: [{ text: "Gestionnaire de fichiers", href: "index.html" }, { text: "Profil & Historique", href: "Profil.html" }] },
+      { label: "Paramètres", links: [{ text: "Profil", href: "Profil.html" }, { text: "Connexion / Compte", href: "Login.html" }] },
+      { label: "Aide",       links: [{ text: "Centre d'aide", href: "Aide.html" }, { text: "À propos", href: "#entreprise" }, { text: "Contact", href: "Contact.html" }] }
+    ];
+
+    const dynamicMenu = document.getElementById("menu-dynamic");
+    menuConfig.forEach(menu => {
+      const item = document.createElement("div");
+      item.className = "menu-item";
+      const btn = document.createElement("button");
+      btn.className = "menu-btn"; btn.type = "button"; btn.textContent = menu.label;
+      const dd = document.createElement("div");
+      dd.className = "menu-dropdown";
+      menu.links.forEach(link => {
+        const a = document.createElement("a");
+        a.href = link.href; a.textContent = link.text; dd.appendChild(a);
+      });
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".menu-item").forEach(el => { if (el !== item) el.classList.remove("open"); });
+        item.classList.toggle("open");
+      });
+      item.appendChild(btn); item.appendChild(dd); dynamicMenu.appendChild(item);
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".menu-dynamic")) document.querySelectorAll(".menu-item").forEach(el => el.classList.remove("open"));
+    });
+
+    loadUser();
+    refreshUser();
+  </script>
+</body>
+</html>

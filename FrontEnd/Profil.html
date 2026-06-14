@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil | DocExtract AI</title>
+  <style>
+    :root {
+      --bg: #0f172a; --panel: rgba(15,23,42,0.82); --text: #e5e7eb; --muted: #94a3b8;
+      --primary: #3b82f6; --primary-2: #60a5fa; --border: rgba(148,163,184,0.16);
+      --shadow: 0 20px 45px rgba(0,0,0,0.28); --warning: #f59e0b; --success: #22c55e;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(34,197,94,0.12), transparent 24%),
+        linear-gradient(180deg, #020617 0%, #0f172a 100%);
+      color: var(--text); min-height: 100vh;
+    }
+    .navbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(14px); background: rgba(2,6,23,0.72);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--primary), #8b5cf6); box-shadow: var(--shadow);
+    }
+    .nav-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; padding: 10px 14px;
+      border-radius: 999px; transition: 0.2s ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: white; background: rgba(59,130,246,0.18); }
+    .logout-btn {
+      background: none; border: 1px solid var(--border); color: var(--muted);
+      border-radius: 999px; padding: 8px 16px; cursor: pointer;
+      font-size: 0.88rem; transition: all 0.2s;
+    }
+    .logout-btn:hover { background: rgba(239,68,68,0.15); color: #f87171; border-color: #f87171; }
+    .menu-btn {
+      display: none; border: 1px solid var(--border); background: rgba(15,23,42,0.7);
+      color: white; padding: 10px 12px; border-radius: 12px; cursor: pointer;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 28px 20px 60px; }
+    .hero { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: start; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 24px; box-shadow: var(--shadow); overflow: hidden;
+    }
+    .profile-card { padding: 22px; text-align: center; }
+    .avatar-wrap { position: relative; width: 132px; height: 132px; margin: 0 auto 16px; }
+    .avatar {
+      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
+      border: 4px solid rgba(255,255,255,0.14);
+      background: linear-gradient(135deg, #1d4ed8, #0ea5e9);
+    }
+    .avatar-edit {
+      position: absolute; right: 6px; bottom: 6px; width: 38px; height: 38px;
+      border-radius: 50%; border: 0; cursor: pointer; color: white;
+      background: var(--primary); box-shadow: var(--shadow);
+    }
+    .muted { color: var(--muted); }
+    .profile-meta { margin: 8px 0 18px; }
+    .actions { display: grid; gap: 10px; }
+    .btn { border: 0; border-radius: 14px; padding: 12px 16px; font-weight: 700; cursor: pointer; width: 100%; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; }
+    .btn-ghost { background: rgba(148,163,184,0.12); color: var(--text); border: 1px solid var(--border); }
+    .content { display: grid; gap: 20px; }
+    .section { padding: 22px; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; margin-bottom: 16px; flex-wrap: wrap;
+    }
+    .section-header h2, .section-header h3 { margin: 0; }
+    .grid-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .stat {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px;
+    }
+    .stat strong { display: block; font-size: 1.4rem; margin-bottom: 6px; }
+    .history-toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .input {
+      flex: 1; min-width: 220px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: white; padding: 12px 14px; outline: none;
+    }
+    .history-list { display: grid; gap: 12px; }
+    .history-item {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 18px; overflow: hidden;
+    }
+    .history-row {
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 14px; align-items: center; padding: 16px;
+    }
+    .doc-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      display: grid; place-items: center;
+      background: rgba(59,130,246,0.15); color: #93c5fd; font-size: 1.2rem;
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px; font-size: 0.85rem;
+      background: rgba(34,197,94,0.14); color: #86efac; white-space: nowrap;
+    }
+    .tag.warning  { background: rgba(245,158,11,0.14); color: #fcd34d; }
+    .tag.processing { background: rgba(59,130,246,0.14); color: #93c5fd; }
+    .ai-panel {
+      border-top: 1px solid var(--border); padding: 14px 16px 16px;
+      background: rgba(59,130,246,0.04);
+    }
+    .ai-summary { font-size: 0.92rem; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+    .ai-entities { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .entity-tag {
+      background: rgba(139,92,246,0.2); color: #c4b5fd;
+      padding: 3px 8px; border-radius: 999px; font-size: 0.8rem;
+    }
+    .ai-keydata { font-size: 0.85rem; color: #94a3b8; }
+    .ai-keydata table { border-collapse: collapse; width: 100%; }
+    .ai-keydata td { padding: 3px 8px; }
+    .ai-keydata td:first-child { color: var(--primary-2); font-weight: 600; min-width: 140px; }
+    .toggle-ai-btn {
+      background: none; border: none; color: var(--primary-2);
+      cursor: pointer; font-size: 0.82rem; padding: 0; text-decoration: underline;
+    }
+    .small { font-size: 0.92rem; }
+    .footer-note { margin-top: 16px; color: var(--muted); font-size: 0.9rem; }
+    .hidden { display: none !important; }
+    .spinner-inline {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid var(--primary); border-top-color: transparent;
+      border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 920px) { .hero { grid-template-columns: 1fr; } .grid-stats { grid-template-columns: 1fr; } }
+    @media (max-width: 760px) {
+      .menu-btn { display: inline-flex; }
+      .nav-links { display: none; width: 100%; padding: 12px 0 4px; }
+      .nav-links.open { display: flex; }
+      .nav-inner { flex-wrap: wrap; }
+      .history-row { grid-template-columns: 1fr; }
+      .history-row .tag { justify-self: start; }
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <div><div>Profil Dashboard</div><small class="muted">DocExtract AI</small></div>
+      </div>
+      <button class="menu-btn" id="menuBtn" aria-label="Ouvrir le menu">☰</button>
+      <nav class="nav-links" id="navLinks">
+        <a href="Accueil.html">Accueil</a>
+        <a href="index.html">Fichiers</a>
+        <a href="#profil" class="active">Profil</a>
+        <a href="#historique">Historique</a>
+        <a href="#stats">Statistiques</a>
+      </nav>
+      <button class="logout-btn" id="logoutBtn">Déconnexion</button>
+    </div>
+  </header>
+
+  <main class="container" id="accueil">
+    <div class="hero">
+      <aside class="card profile-card" id="profil">
+        <div class="avatar-wrap">
+          <img id="avatarPreview" class="avatar" alt="Photo de profil" src="" />
+          <button class="avatar-edit" id="changePhotoBtn" title="Changer la photo">✎</button>
+        </div>
+        <h1 style="margin:0 0 6px;" id="profileName">Utilisateur</h1>
+        <p class="muted small" id="profileEmail"></p>
+        <p class="muted profile-meta">Gestion du profil et suivi des documents extraits.</p>
+        <div class="actions">
+          <button class="btn btn-primary" id="uploadPhotoBtn">Changer la photo de profil</button>
+          <button class="btn btn-ghost" id="resetPhotoBtn">Réinitialiser</button>
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+        </div>
+      </aside>
+
+      <section class="content">
+        <div class="card section" id="stats">
+          <div class="section-header">
+            <h2>Vue d'ensemble</h2>
+            <span class="tag">En ligne</span>
+          </div>
+          <div class="grid-stats">
+            <div class="stat"><strong id="statDocs">0</strong><span class="muted">Documents déposés</span></div>
+            <div class="stat"><strong id="statToday">0</strong><span class="muted">Aujourd'hui</span></div>
+            <div class="stat"><strong id="statAI">0</strong><span class="muted">Extractions IA</span></div>
+          </div>
+        </div>
+
+        <div class="card section" id="historique">
+          <div class="section-header">
+            <div>
+              <h2>Historique des documents</h2>
+              <p class="muted small">Fichiers déposés avec résultats d'extraction IA.</p>
+            </div>
+            <button class="btn btn-ghost" id="refreshBtn" style="width:auto;padding:10px 16px;">↻ Actualiser</button>
+          </div>
+          <div class="history-toolbar">
+            <input id="searchInput" class="input" type="text" placeholder="Rechercher un document, une date..." />
+            <button class="btn btn-ghost" id="clearHistoryBtn" style="width:auto;padding:10px 16px;">Vider</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+          <div class="footer-note">Données stockées en base MongoDB, chargées via API sécurisée.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+    let historyData = [];
+
+    function getToken() { return localStorage.getItem('auth_token'); }
+
+    function authHeader() {
+      return { Authorization: `Bearer ${getToken()}`, 'Content-Type': 'application/json' };
+    }
+
+    // Charger utilisateur
+    (function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('app_user'));
+        if (u?.name)  document.getElementById('profileName').textContent  = u.name;
+        if (u?.email) document.getElementById('profileEmail').textContent = u.email;
+      } catch {}
+      const av    = localStorage.getItem('app_avatar');
+      const imgEl = document.getElementById('avatarPreview');
+      imgEl.src   = av || `https://ui-avatars.com/api/?name=U&background=3b82f6&color=fff&size=256`;
+    })();
+
+    // Rafraîchir depuis API
+    async function refreshUserFromAPI() {
+      try {
+        const res  = await fetch(`${API}/auth/me`, { headers: authHeader() });
+        if (!res.ok) return;
+        const user = await res.json();
+        document.getElementById('profileName').textContent  = user.name;
+        document.getElementById('profileEmail').textContent = user.email;
+        if (user.avatar_data) {
+          document.getElementById('avatarPreview').src = user.avatar_data;
+          localStorage.setItem('app_avatar', user.avatar_data);
+        }
+      } catch {}
+    }
+
+    // Logout
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('app_user');
+      window.location.href = 'Login.html';
+    });
+
+    // Icône fichier
+    function getFileIcon(ext) {
+      const t = (ext || '').toLowerCase();
+      if (['png','jpg','jpeg','gif','webp','svg','bmp'].includes(t)) return '🖼️';
+      if (t === 'pdf')  return '📄';
+      if (['doc','docx'].includes(t)) return '📝';
+      if (['xls','xlsx','csv'].includes(t)) return '📊';
+      if (['mp4','mov','avi','webm'].includes(t)) return '🎬';
+      if (['mp3','wav','ogg'].includes(t)) return '🎵';
+      if (['zip','rar','7z','gz'].includes(t)) return '📦';
+      if (['txt','md','log','json','xml'].includes(t)) return '📋';
+      return '📁';
+    }
+
+    function escHtml(str) {
+      return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function formatSize(b) {
+      if (!b) return '';
+      if (b < 1024) return b + ' B';
+      if (b < 1024*1024) return (b/1024).toFixed(1) + ' KB';
+      return (b/(1024*1024)).toFixed(1) + ' MB';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '';
+      return new Date(iso).toLocaleString('fr-FR');
+    }
+
+    function renderAIPanel(item) {
+      const status = item.extraction_status;
+      if (!status || status === 'pending') return '';
+      if (status === 'processing') {
+        return `<div class="ai-panel"><span class="spinner-inline"></span> <span class="muted" style="font-size:0.9rem"> Extraction IA en cours...</span></div>`;
+      }
+      if (!item.ai_summary) return '';
+
+      let entities = [];
+      let keyData  = {};
+      try { entities = JSON.parse(item.ai_entities || '[]'); } catch {}
+      try { keyData  = JSON.parse(item.ai_key_data  || '{}'); } catch {}
+
+      const entitiesHtml = entities.length
+        ? `<div class="ai-entities">${entities.map(e => `<span class="entity-tag">${escHtml(e)}</span>`).join('')}</div>`
+        : '';
+
+      const keyRows = Object.entries(keyData)
+        .filter(([,v]) => v && v !== 'N/A' && v !== 'null' && v !== 'undefined')
+        .map(([k,v]) => `<tr><td>${escHtml(k.replace(/_/g,' '))}</td><td>${escHtml(v)}</td></tr>`)
+        .join('');
+      const keyDataHtml = keyRows
+        ? `<div class="ai-keydata"><table>${keyRows}</table></div>`
+        : '';
+
+      return `<div class="ai-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="color:#60a5fa;font-size:0.88rem;">🤖 Analyse IA</strong>
+        </div>
+        <div class="ai-summary">${escHtml(item.ai_summary)}</div>
+        ${entitiesHtml}
+        ${keyDataHtml}
+      </div>`;
+    }
+
+    function renderHistory() {
+      const q        = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = historyData.filter(item =>
+        [item.original_name, item.extension, item.action, item.created_at, item.ai_summary]
+          .some(v => String(v || '').toLowerCase().includes(q))
+      );
+      const list = document.getElementById('historyList');
+
+      if (!filtered.length) {
+        list.innerHTML = historyData.length
+          ? '<div class="muted">Aucun document correspond à la recherche.</div>'
+          : '<div class="muted">Aucun fichier déposé. Allez sur <a href="index.html" style="color:#60a5fa;">Fichiers</a> pour en ajouter.</div>';
+      } else {
+        list.innerHTML = filtered.map(item => {
+          const isUpload = item.action === 'upload';
+          const statusTag = item.extraction_status === 'done'
+            ? '<span class="tag">✓ Extrait</span>'
+            : item.extraction_status === 'processing'
+            ? '<span class="tag processing"><span class="spinner-inline"></span> En cours</span>'
+            : isUpload ? '<span class="tag warning">⏳ En attente</span>'
+            : '';
+
+          return `<article class="history-item" data-id="${item.id}">
+            <div class="history-row">
+              <div class="doc-icon">${getFileIcon(item.extension)}</div>
+              <div>
+                <strong>${escHtml(item.original_name || item.details || '—')}</strong>
+                <div class="muted small">
+                  ${item.extension ? escHtml(item.extension) + ' · ' : ''}
+                  ${formatSize(item.size)}${item.size ? ' · ' : ''}
+                  ${formatDate(item.created_at)}
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                ${statusTag}
+                <button class="btn btn-ghost btn-del" data-id="${item.id}" title="Supprimer" style="width:auto;padding:6px 10px;font-size:1rem;color:#f87171;">🗑️</button>
+              </div>
+            </div>
+            ${isUpload ? renderAIPanel(item) : ''}
+          </article>`;
+        }).join('');
+      }
+
+      const today = new Date().toLocaleDateString('fr-FR');
+      const uploads = historyData.filter(i => i.action === 'upload');
+      document.getElementById('statDocs').textContent  = uploads.length;
+      document.getElementById('statToday').textContent = uploads.filter(i => formatDate(i.created_at).includes(today)).length;
+      document.getElementById('statAI').textContent    = historyData.filter(i => i.extraction_status === 'done').length;
+    }
+
+    async function loadHistory() {
+      const token = getToken();
+      if (!token) { historyData = []; renderHistory(); return; }
+      try {
+        const res = await fetch(`${API}/history`, { headers: authHeader() });
+        if (!res.ok) { historyData = []; renderHistory(); return; }
+        historyData = await res.json();
+        renderHistory();
+      } catch { historyData = []; renderHistory(); }
+    }
+
+    // Suppression individuelle
+    document.getElementById('historyList').addEventListener('click', async e => {
+      const btn = e.target.closest('.btn-del');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      await fetch(`${API}/history/${id}`, { method: 'DELETE', headers: authHeader() });
+      await loadHistory();
+    });
+
+    // Vider tout
+    document.getElementById('clearHistoryBtn').addEventListener('click', async () => {
+      if (!confirm('Vider tout l\'historique ?')) return;
+      await fetch(`${API}/history/all`, { method: 'DELETE', headers: authHeader() });
+      await loadHistory();
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', loadHistory);
+    document.getElementById('searchInput').addEventListener('input', renderHistory);
+
+    // Avatar
+    function openPhotoPicker() { document.getElementById('photoInput').click(); }
+    document.getElementById('changePhotoBtn').addEventListener('click', openPhotoPicker);
+    document.getElementById('uploadPhotoBtn').addEventListener('click', openPhotoPicker);
+    document.getElementById('photoInput').addEventListener('change', async () => {
+      const file = document.getElementById('photoInput').files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const data = e.target.result;
+        document.getElementById('avatarPreview').src = data;
+        localStorage.setItem('app_avatar', data);
+        await fetch(`${API}/auth/avatar`, {
+          method: 'PUT',
+          headers: authHeader(),
+          body: JSON.stringify({ avatar_data: data })
+        }).catch(() => {});
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('resetPhotoBtn').addEventListener('click', async () => {
+      localStorage.removeItem('app_avatar');
+      document.getElementById('avatarPreview').src =
+        'https://ui-avatars.com/api/?name=U&background=3b82f6&color=fff&size=256';
+      await fetch(`${API}/auth/avatar`, {
+        method: 'PUT', headers: authHeader(), body: JSON.stringify({ avatar_data: null })
+      }).catch(() => {});
+    });
+
+    // Menu mobile
+    document.getElementById('menuBtn').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    // Recharger l'historique quand la page reprend le focus (retour depuis l'app fichiers)
+    window.addEventListener('focus', loadHistory);
+
+    // Recharger quand l'onglet redevient visible
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) loadHistory();
+    });
+
+    // Recharger en temps réel quand un fichier est uploadé dans un autre onglet
+    window.addEventListener('storage', e => {
+      if (e.key === 'docextract_last_upload') loadHistory();
+    });
+
+    // Init
+    refreshUserFromAPI();
+    loadHistory();
+  </script>
+</body>
+</html>

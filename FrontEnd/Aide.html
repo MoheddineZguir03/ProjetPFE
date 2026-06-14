@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Centre d'aide | DocExtract AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ══════════════════════════════════════════
+       TOKENS
+    ══════════════════════════════════════════ */
+    :root {
+      --primary:       #6366f1;
+      --primary-hover: #4f46e5;
+      --primary-dark:  #4338ca;
+      --primary-light: #e0e7ff;
+      --secondary:     #8b5cf6;
+      --success:       #10b981;
+      --success-light: #d1fae5;
+      --success-dark:  #059669;
+      --danger:        #ef4444;
+      --danger-light:  #fee2e2;
+      --warning:       #f59e0b;
+      --warning-light: #fef3c7;
+      --bg:            #f8fafc;
+      --bg-2:          #f1f5f9;
+      --surface:       #ffffff;
+      --border:        #e2e8f0;
+      --border-2:      #cbd5e1;
+      --text:          #1e293b;
+      --text-2:        #64748b;
+      --text-3:        #94a3b8;
+      --shadow-sm:     0 1px 3px rgba(0,0,0,0.06);
+      --shadow:        0 4px 8px -1px rgba(0,0,0,0.1);
+      --shadow-md:     0 8px 16px -2px rgba(0,0,0,0.12);
+      --shadow-lg:     0 16px 30px -4px rgba(0,0,0,0.15);
+      --shadow-xl:     0 24px 48px -8px rgba(0,0,0,0.18);
+      --grad:          linear-gradient(135deg,#6366f1 0%,#4f46e5 100%);
+      --grad-soft:     linear-gradient(135deg,#e0e7ff 0%,#f0f4ff 100%);
+      --r-sm: 6px; --r-md: 12px; --r-lg: 16px; --r-xl: 20px; --r-2xl: 28px; --r-full: 9999px;
+      --t: 0.25s ease;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+
+    body {
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background:var(--bg); color:var(--text); font-size:15px; line-height:1.6;
+    }
+
+    ::-webkit-scrollbar { width:8px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb {
+      background:var(--grad); border-radius:8px;
+      border:2px solid transparent; background-clip:content-box;
+    }
+
+    /* ══════════════════════════════════════════
+       NAVBAR
+    ══════════════════════════════════════════ */
+    nav {
+      background:linear-gradient(135deg,#1e293b 0%,#0f172a 100%);
+      padding:0 32px; display:flex; justify-content:space-between; align-items:center;
+      height:64px; box-shadow:0 4px 20px rgba(0,0,0,0.2);
+      position:sticky; top:0; z-index:200;
+    }
+    .nav-left  { display:flex; align-items:center; gap:28px; }
+    .nav-right { display:flex; align-items:center; gap:10px; }
+
+    .logo {
+      font-size:1.15rem; font-weight:800; color:#fff;
+      display:flex; align-items:center; gap:9px; letter-spacing:-0.3px;
+      text-decoration:none;
+    }
+    .logo-dot { width:8px; height:8px; border-radius:50%; background:var(--grad); }
+
+    .nav-menu { display:flex; gap:2px; list-style:none; }
+    .nav-menu a {
+      color:#94a3b8; text-decoration:none; font-size:0.875rem; font-weight:500;
+      padding:6px 13px; border-radius:var(--r-md); transition:all var(--t);
+    }
+    .nav-menu a:hover, .nav-menu a.active { background:rgba(255,255,255,0.09); color:#e2e8f0; }
+
+    .nav-user {
+      display:flex; align-items:center; gap:9px; color:#94a3b8;
+      padding:5px 12px; border-radius:var(--r-md); text-decoration:none;
+      font-size:0.875rem; font-weight:500; transition:all var(--t);
+    }
+    .nav-user:hover { background:rgba(255,255,255,0.09); color:#e2e8f0; }
+
+    .user-avatar {
+      width:32px; height:32px; border-radius:50%; background:var(--grad);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-weight:700; font-size:0.8rem; overflow:hidden; flex-shrink:0;
+    }
+    .user-avatar img { width:100%; height:100%; object-fit:cover; }
+
+    .btn-logout {
+      background:none; border:1px solid #334155; color:#64748b;
+      border-radius:var(--r-md); padding:6px 14px; font-size:0.83rem;
+      font-weight:600; cursor:pointer; font-family:inherit; transition:all var(--t);
+    }
+    .btn-logout:hover { background:var(--danger-light); color:var(--danger); border-color:#fca5a5; }
+
+    /* ══════════════════════════════════════════
+       LAYOUT
+    ══════════════════════════════════════════ */
+    .container { max-width:1080px; margin:0 auto; padding:0 24px; }
+
+    /* ══════════════════════════════════════════
+       HERO
+    ══════════════════════════════════════════ */
+    .hero {
+      background:linear-gradient(160deg,#1e293b 0%,#312e81 55%,#1e1b4b 100%);
+      padding:80px 0 90px; text-align:center; position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:'';
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse 80% 60% at 50% 120%, rgba(99,102,241,0.35) 0%, transparent 60%);
+      pointer-events:none;
+    }
+    /* floating orbs */
+    .hero-orb {
+      position:absolute; border-radius:50%; pointer-events:none;
+      background:radial-gradient(circle, rgba(99,102,241,0.25) 0%, transparent 70%);
+      animation:orbFloat 8s ease-in-out infinite;
+    }
+    .hero-orb:nth-child(1) { width:340px; height:340px; top:-80px; left:-80px; animation-delay:0s; }
+    .hero-orb:nth-child(2) { width:260px; height:260px; bottom:-60px; right:-60px; animation-delay:3s; }
+    .hero-orb:nth-child(3) { width:180px; height:180px; top:30%; right:10%; animation-delay:5s; }
+    @keyframes orbFloat {
+      0%,100% { transform:translate(0,0) scale(1); }
+      50%      { transform:translate(12px,-20px) scale(1.06); }
+    }
+
+    .hero-content { position:relative; z-index:1; }
+
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:7px;
+      background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2);
+      color:#c7d2fe; padding:6px 16px; border-radius:var(--r-full);
+      font-size:0.8rem; font-weight:600; letter-spacing:0.4px; margin-bottom:22px;
+    }
+    .badge-dot { width:6px; height:6px; border-radius:50%; background:#6ee7b7; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.4)} }
+
+    .hero h1 {
+      font-size:clamp(2rem,5vw,3.2rem); font-weight:800; color:#fff;
+      letter-spacing:-1px; line-height:1.1; margin-bottom:16px;
+    }
+    .hero h1 span { background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+    .hero-subtitle {
+      font-size:1.05rem; color:#94a3b8; max-width:580px; margin:0 auto 36px;
+      font-weight:500; line-height:1.7;
+    }
+
+    .hero-actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+    .btn-hero-primary {
+      background:var(--grad); color:#fff; border:none; padding:13px 28px;
+      border-radius:var(--r-lg); font-size:0.95rem; font-weight:700;
+      cursor:pointer; font-family:inherit; text-decoration:none;
+      box-shadow:0 6px 20px rgba(99,102,241,0.5);
+      transition:transform var(--t), box-shadow var(--t);
+    }
+    .btn-hero-primary:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(99,102,241,0.6); }
+    .btn-hero-secondary {
+      background:rgba(255,255,255,0.1); color:#e2e8f0;
+      border:1px solid rgba(255,255,255,0.2); padding:13px 28px;
+      border-radius:var(--r-lg); font-size:0.95rem; font-weight:600;
+      cursor:pointer; font-family:inherit; text-decoration:none;
+      transition:background var(--t);
+    }
+    .btn-hero-secondary:hover { background:rgba(255,255,255,0.18); }
+
+    /* ══════════════════════════════════════════
+       QUICK STATS
+    ══════════════════════════════════════════ */
+    .stats-strip {
+      background:var(--surface); border-bottom:1px solid var(--border);
+      padding:24px 0;
+    }
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    }
+    .stat-cell {
+      display:flex; flex-direction:column; align-items:center; gap:4px;
+      padding:12px 20px; border-right:1px solid var(--border);
+    }
+    .stat-cell:last-child { border-right:none; }
+    .stat-val {
+      font-size:1.7rem; font-weight:800;
+      background:var(--grad); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text; line-height:1;
+    }
+    .stat-label { font-size:0.78rem; color:var(--text-2); font-weight:500; text-align:center; }
+
+    /* ══════════════════════════════════════════
+       SECTION COMMON
+    ══════════════════════════════════════════ */
+    section { padding:72px 0; }
+    section:nth-child(even) { background:var(--bg-2); }
+
+    .section-tag {
+      display:inline-flex; align-items:center; gap:7px;
+      background:var(--primary-light); color:var(--primary-dark);
+      padding:5px 13px; border-radius:var(--r-full);
+      font-size:0.75rem; font-weight:700; letter-spacing:0.5px;
+      text-transform:uppercase; margin-bottom:12px;
+    }
+    .section-title {
+      font-size:clamp(1.5rem,3vw,2.2rem); font-weight:800;
+      color:var(--text); letter-spacing:-0.5px; margin-bottom:10px;
+    }
+    .section-sub {
+      font-size:1rem; color:var(--text-2); max-width:560px; font-weight:500;
+      line-height:1.7; margin-bottom:52px;
+    }
+
+    /* ══════════════════════════════════════════
+       STEPS
+    ══════════════════════════════════════════ */
+    .steps-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:20px;
+      position:relative;
+    }
+    /* connector line */
+    .steps-grid::before {
+      content:''; position:absolute; top:40px; left:calc(12.5% + 20px); right:calc(12.5% + 20px);
+      height:2px; background:linear-gradient(90deg,var(--primary-light),var(--primary),var(--primary-light));
+      z-index:0;
+    }
+    .step-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--r-xl); padding:28px 20px 24px;
+      text-align:center; position:relative; z-index:1;
+      transition:transform var(--t), box-shadow var(--t);
+      opacity:0; transform:translateY(30px);
+    }
+    .step-card.visible { opacity:1; transform:translateY(0); transition:opacity 0.5s ease, transform 0.5s ease; }
+    .step-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-lg); }
+
+    .step-num {
+      position:absolute; top:-14px; left:50%; transform:translateX(-50%);
+      width:30px; height:30px; border-radius:50%;
+      background:var(--grad); color:#fff; font-weight:800; font-size:0.82rem;
+      display:flex; align-items:center; justify-content:center;
+      box-shadow:0 4px 12px rgba(99,102,241,0.4);
+    }
+    .step-icon {
+      font-size:2.4rem; margin-bottom:14px; display:block;
+      filter:drop-shadow(0 2px 8px rgba(99,102,241,0.15));
+    }
+    .step-card h3 { font-size:0.95rem; font-weight:700; margin-bottom:8px; color:var(--text); }
+    .step-card p  { font-size:0.84rem; color:var(--text-2); line-height:1.65; }
+
+    /* ══════════════════════════════════════════
+       FEATURES
+    ══════════════════════════════════════════ */
+    .features-grid {
+      display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+    }
+    .feat-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--r-xl); padding:28px 24px;
+      transition:transform var(--t), box-shadow var(--t), border-color var(--t);
+      opacity:0; transform:translateY(24px);
+    }
+    .feat-card.visible { opacity:1; transform:translateY(0); transition:opacity 0.5s ease, transform 0.5s ease; }
+    .feat-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-md); border-color:rgba(99,102,241,0.3); }
+
+    .feat-icon {
+      width:50px; height:50px; border-radius:var(--r-lg);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.5rem; margin-bottom:16px; background:var(--primary-light);
+    }
+    .feat-card h3 { font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--text); }
+    .feat-card p  { font-size:0.875rem; color:var(--text-2); line-height:1.7; }
+    .feat-tag {
+      display:inline-block; margin-top:12px;
+      background:var(--primary-light); color:var(--primary-dark);
+      padding:2px 10px; border-radius:var(--r-full);
+      font-size:0.72rem; font-weight:700;
+    }
+
+    /* ══════════════════════════════════════════
+       FAQ
+    ══════════════════════════════════════════ */
+    .faq-list { display:flex; flex-direction:column; gap:10px; max-width:780px; margin:0 auto; }
+
+    .faq-item {
+      background:var(--surface); border:1.5px solid var(--border);
+      border-radius:var(--r-lg); overflow:hidden;
+      transition:border-color var(--t), box-shadow var(--t);
+    }
+    .faq-item.open { border-color:rgba(99,102,241,0.4); box-shadow:0 4px 16px rgba(99,102,241,0.1); }
+
+    .faq-question {
+      width:100%; display:flex; justify-content:space-between; align-items:center;
+      padding:18px 22px; background:none; border:none; cursor:pointer;
+      font-family:inherit; font-size:0.95rem; font-weight:600; color:var(--text);
+      text-align:left; gap:14px;
+    }
+    .faq-question:hover { background:rgba(99,102,241,0.04); }
+    .faq-q-text { flex:1; }
+    .faq-chevron {
+      width:28px; height:28px; border-radius:50%;
+      background:var(--primary-light); color:var(--primary-dark);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; flex-shrink:0; line-height:1;
+      transition:transform var(--t), background var(--t);
+    }
+    .faq-item.open .faq-chevron { transform:rotate(90deg); background:var(--primary); color:#fff; }
+
+    .faq-answer {
+      max-height:0; overflow:hidden;
+      transition:max-height 0.35s ease, padding 0.25s ease;
+    }
+    .faq-item.open .faq-answer { max-height:400px; }
+    .faq-answer-inner {
+      padding:0 22px 18px; font-size:0.875rem; color:var(--text-2); line-height:1.75;
+      border-top:1px solid var(--border);
+    }
+    .faq-answer-inner code {
+      background:var(--bg-2); padding:2px 7px; border-radius:4px;
+      font-size:0.83rem; color:var(--primary-dark); font-family:monospace;
+    }
+
+    /* ══════════════════════════════════════════
+       REVIEWS
+    ══════════════════════════════════════════ */
+    .reviews-summary {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--r-xl); padding:28px 32px; margin-bottom:28px;
+      display:flex; align-items:center; gap:40px; flex-wrap:wrap;
+      box-shadow:var(--shadow);
+    }
+    .rating-big {
+      display:flex; flex-direction:column; align-items:center; gap:6px; flex-shrink:0;
+    }
+    .rating-number {
+      font-size:3.5rem; font-weight:800; line-height:1;
+      background:var(--grad); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .stars-display { display:flex; gap:3px; }
+    .star-icon { font-size:1.3rem; line-height:1; }
+    .rating-count { font-size:0.8rem; color:var(--text-2); font-weight:500; }
+
+    .rating-bars { flex:1; min-width:200px; display:flex; flex-direction:column; gap:7px; }
+    .rating-bar-row { display:flex; align-items:center; gap:10px; }
+    .rating-bar-row span:first-child { font-size:0.8rem; font-weight:600; color:var(--text-2); width:14px; text-align:right; }
+    .rating-bar-bg { flex:1; height:7px; background:var(--border); border-radius:var(--r-full); overflow:hidden; }
+    .rating-bar-fill {
+      height:100%; background:var(--grad); border-radius:var(--r-full);
+      transition:width 0.8s cubic-bezier(0.16,1,0.3,1);
+    }
+    .rating-bar-row span:last-child { font-size:0.75rem; color:var(--text-3); width:20px; }
+
+    /* Reviews grid */
+    .reviews-grid {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px;
+      margin-bottom:32px;
+    }
+
+    .review-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:var(--r-xl); padding:22px; position:relative;
+      transition:transform var(--t), box-shadow var(--t), border-color var(--t);
+      animation:slideIn 0.4s ease-out both;
+    }
+    @keyframes slideIn {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .review-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-md); border-color:rgba(99,102,241,0.25); }
+    .review-card::before {
+      content:'"'; position:absolute; top:14px; right:18px;
+      font-size:3rem; color:rgba(99,102,241,0.12); font-family:Georgia,serif; line-height:1;
+    }
+
+    .review-header { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+    .review-avatar {
+      width:40px; height:40px; border-radius:50%;
+      background:var(--grad); color:#fff; font-weight:800;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; flex-shrink:0; text-transform:uppercase;
+    }
+    .review-meta { flex:1; min-width:0; }
+    .review-name { font-size:0.9rem; font-weight:700; color:var(--text); margin-bottom:2px; }
+    .review-date { font-size:0.75rem; color:var(--text-3); font-weight:500; }
+    .review-stars { display:flex; gap:2px; margin-bottom:10px; }
+    .review-star { font-size:1rem; }
+    .review-text { font-size:0.875rem; color:var(--text-2); line-height:1.72; }
+
+    /* Skeletons */
+    .skeleton {
+      background:linear-gradient(90deg,#e2e8f0 25%,#f1f5f9 50%,#e2e8f0 75%);
+      background-size:200% 100%; border-radius:var(--r-md);
+      animation:shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 0%{background-position:200%} 100%{background-position:-200%} }
+    .skeleton-card { border-radius:var(--r-xl); height:160px; }
+
+    /* No reviews */
+    .no-reviews {
+      grid-column:1/-1; text-align:center; padding:48px 20px;
+      background:var(--surface); border:1px dashed var(--border);
+      border-radius:var(--r-xl); color:var(--text-2);
+    }
+    .no-reviews-icon { font-size:2.5rem; margin-bottom:10px; opacity:0.4; }
+    .no-reviews p { font-size:0.9rem; font-weight:500; }
+
+    /* ══════════════════════════════════════════
+       REVIEW FORM
+    ══════════════════════════════════════════ */
+    .review-form-card {
+      background:linear-gradient(135deg,#fafafe 0%,#f0f4ff 100%);
+      border:1.5px solid rgba(99,102,241,0.25); border-radius:var(--r-2xl);
+      padding:36px 32px; max-width:640px; margin:0 auto;
+      box-shadow:var(--shadow-md);
+    }
+    .form-title {
+      font-size:1.15rem; font-weight:800; color:var(--text);
+      margin-bottom:4px; display:flex; align-items:center; gap:9px;
+    }
+    .form-sub { font-size:0.86rem; color:var(--text-2); margin-bottom:28px; font-weight:500; }
+
+    .star-picker { display:flex; gap:6px; margin-bottom:20px; }
+    .star-btn {
+      background:none; border:none; cursor:pointer;
+      font-size:2rem; line-height:1; padding:2px;
+      transition:transform 0.15s ease, filter 0.15s ease;
+      filter:grayscale(1) opacity(0.35);
+    }
+    .star-btn.active, .star-btn:hover { filter:none; }
+    .star-btn:hover { transform:scale(1.25); }
+    .star-label { font-size:0.82rem; color:var(--text-2); font-weight:500; margin-bottom:20px; display:block; min-height:18px; }
+
+    .form-field { display:flex; flex-direction:column; gap:6px; margin-bottom:16px; }
+    .form-field label { font-size:0.82rem; font-weight:700; color:var(--text-2); letter-spacing:0.2px; }
+    .form-field textarea {
+      padding:12px 14px; border:1.5px solid var(--border); border-radius:var(--r-lg);
+      font-size:0.9rem; color:var(--text); background:var(--surface); font-family:inherit;
+      resize:vertical; min-height:110px; transition:border-color var(--t), box-shadow var(--t);
+      outline:none;
+    }
+    .form-field textarea:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(99,102,241,0.12); }
+
+    .form-footer { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .char-count { font-size:0.75rem; color:var(--text-3); }
+    .char-count.warn { color:var(--warning); }
+
+    .btn-submit {
+      background:var(--grad); color:#fff; border:none;
+      padding:12px 28px; border-radius:var(--r-lg);
+      font-size:0.9rem; font-weight:700; cursor:pointer; font-family:inherit;
+      box-shadow:0 4px 14px rgba(99,102,241,0.35);
+      transition:transform var(--t), box-shadow var(--t), opacity var(--t);
+      display:flex; align-items:center; gap:8px;
+    }
+    .btn-submit:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 8px 20px rgba(99,102,241,0.45); }
+    .btn-submit:disabled { opacity:0.55; cursor:not-allowed; transform:none; }
+
+    .form-message {
+      margin-top:16px; padding:10px 16px; border-radius:var(--r-md);
+      font-size:0.875rem; font-weight:600; text-align:center; display:none;
+    }
+    .form-message.success { background:var(--success-light); color:var(--success-dark); display:block; }
+    .form-message.error   { background:var(--danger-light); color:#b91c1c; display:block; }
+    .form-message.warn    { background:var(--warning-light); color:#92400e; display:block; }
+
+    .not-logged-notice {
+      text-align:center; padding:28px; background:var(--warning-light);
+      border:1px solid rgba(245,158,11,0.3); border-radius:var(--r-xl);
+      color:#92400e; font-size:0.9rem; font-weight:600;
+    }
+    .not-logged-notice a { color:var(--primary); text-decoration:none; font-weight:700; }
+    .not-logged-notice a:hover { text-decoration:underline; }
+
+    /* ══════════════════════════════════════════
+       SPINNER
+    ══════════════════════════════════════════ */
+    .spinner {
+      width:16px; height:16px; border:2px solid rgba(255,255,255,0.4);
+      border-top-color:#fff; border-radius:50%;
+      animation:spin 0.7s linear infinite; flex-shrink:0;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* ══════════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════════ */
+    footer {
+      background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 100%);
+      color:#94a3b8; padding:36px 0; text-align:center; font-size:0.875rem;
+    }
+    footer a { color:#a5b4fc; text-decoration:none; }
+    footer a:hover { color:#fff; }
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════════ */
+    @media (max-width: 920px) {
+      .steps-grid   { grid-template-columns:repeat(2,1fr); }
+      .steps-grid::before { display:none; }
+      .features-grid { grid-template-columns:repeat(2,1fr); }
+      .stats-grid   { grid-template-columns:repeat(2,1fr); }
+      .stat-cell:nth-child(2) { border-right:none; }
+    }
+    @media (max-width: 640px) {
+      nav { padding:0 16px; }
+      .nav-menu { display:none; }
+      section { padding:48px 0; }
+      .steps-grid   { grid-template-columns:1fr; }
+      .features-grid { grid-template-columns:1fr; }
+      .stats-grid   { grid-template-columns:1fr; }
+      .stat-cell    { border-right:none; border-bottom:1px solid var(--border); }
+      .stat-cell:last-child { border-bottom:none; }
+      .reviews-summary { flex-direction:column; gap:24px; }
+      .review-form-card { padding:26px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-left">
+    <a href="Accueil.html" class="logo"><span class="logo-dot"></span>DocExtract AI</a>
+    <ul class="nav-menu">
+      <li><a href="Accueil.html">Accueil</a></li>
+      <li><a href="index.html">Fichiers</a></li>
+      <li><a href="Profil.html">Profil</a></li>
+      <li><a href="Aide.html" class="active">Aide</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <a class="nav-user" href="Profil.html">
+      <span id="nav-username">Utilisateur</span>
+      <div class="user-avatar"><img id="user-avatar-img" src="" alt="Avatar"></div>
+    </a>
+    <button class="btn-logout" id="logoutBtn">Déconnexion</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-orb"></div>
+  <div class="hero-orb"></div>
+  <div class="container hero-content">
+    <div class="hero-badge"><span class="badge-dot"></span>Centre d'aide — DocExtract AI</div>
+    <h1>Tout ce qu'il vous faut pour<br><span>maîtriser la plateforme</span></h1>
+    <p class="hero-subtitle">
+      Découvrez comment extraire automatiquement des données de vos documents grâce à l'intelligence artificielle.
+    </p>
+    <div class="hero-actions">
+      <a href="#guide" class="btn-hero-primary">Voir le guide</a>
+      <a href="#faq" class="btn-hero-secondary">Questions fréquentes</a>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <span class="stat-val">10+</span>
+        <span class="stat-label">Formats de fichiers<br>supportés</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-val">&lt;30s</span>
+        <span class="stat-label">Temps moyen<br>d'extraction IA</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-val">100%</span>
+        <span class="stat-label">Données sécurisées<br>JWT + chiffrement</span>
+      </div>
+      <div class="stat-cell">
+        <span class="stat-val">3-en-1</span>
+        <span class="stat-label">Résumé · Entités<br>Données clés</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GUIDE -->
+<section id="guide">
+  <div class="container">
+    <div class="section-tag">📖 Guide d'utilisation</div>
+    <h2 class="section-title">Comment utiliser DocExtract AI ?</h2>
+    <p class="section-sub">En 4 étapes simples, laissez l'IA extraire toutes les informations importantes de vos documents.</p>
+
+    <div class="steps-grid">
+      <div class="step-card" style="transition-delay:0.05s">
+        <div class="step-num">1</div>
+        <span class="step-icon">🔐</span>
+        <h3>Créez votre compte</h3>
+        <p>Inscrivez-vous en quelques secondes sur la page <strong>Connexion</strong>. Vos données sont isolées et sécurisées par token JWT.</p>
+      </div>
+      <div class="step-card" style="transition-delay:0.15s">
+        <div class="step-num">2</div>
+        <span class="step-icon">📤</span>
+        <h3>Déposez vos fichiers</h3>
+        <p>Glissez-déposez vos PDF, Word, images ou tableurs dans la zone de dépôt. L'upload s'effectue avec une barre de progression.</p>
+      </div>
+      <div class="step-card" style="transition-delay:0.25s">
+        <div class="step-num">3</div>
+        <span class="step-icon">🤖</span>
+        <h3>L'IA analyse votre document</h3>
+        <p>Notre moteur basé sur <strong>Claude (Anthropic)</strong> extrait automatiquement un résumé, les entités et les données clés.</p>
+      </div>
+      <div class="step-card" style="transition-delay:0.35s">
+        <div class="step-num">4</div>
+        <span class="step-icon">📊</span>
+        <h3>Consultez les résultats</h3>
+        <p>Retrouvez toutes les données extraites dans l'onglet <strong>Données extraites</strong> ou directement dans la liste de fichiers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="section-tag">✨ Fonctionnalités</div>
+    <h2 class="section-title">Une plateforme complète</h2>
+    <p class="section-sub">Tous les outils dont vous avez besoin pour gérer, analyser et exploiter vos documents.</p>
+
+    <div class="features-grid">
+      <div class="feat-card" style="transition-delay:0s">
+        <div class="feat-icon">📄</div>
+        <h3>Multi-formats</h3>
+        <p>PDF, Word (.docx), Excel (.xlsx), images (JPG, PNG), fichiers texte, CSV, JSON et bien d'autres.</p>
+        <span class="feat-tag">10+ formats</span>
+      </div>
+      <div class="feat-card" style="transition-delay:0.08s">
+        <div class="feat-icon">🤖</div>
+        <h3>Extraction IA automatique</h3>
+        <p>Dès l'upload, l'IA génère un résumé, identifie les entités (noms, lieux, dates) et extrait les données clés.</p>
+        <span class="feat-tag">Propulsé par Claude</span>
+      </div>
+      <div class="feat-card" style="transition-delay:0.16s">
+        <div class="feat-icon">👁️</div>
+        <h3>Prévisualisation intégrée</h3>
+        <p>Consultez vos fichiers directement dans la plateforme — images, PDF, vidéos et fichiers texte inclus.</p>
+        <span class="feat-tag">Sans téléchargement</span>
+      </div>
+      <div class="feat-card" style="transition-delay:0.24s">
+        <div class="feat-icon">📜</div>
+        <h3>Historique complet</h3>
+        <p>Chaque action (upload, suppression) est tracée dans votre historique personnel pour une transparence totale.</p>
+        <span class="feat-tag">Traçabilité</span>
+      </div>
+      <div class="feat-card" style="transition-delay:0.32s">
+        <div class="feat-icon">🔒</div>
+        <h3>Sécurité & confidentialité</h3>
+        <p>Authentification JWT, données cloisonnées par utilisateur. Personne d'autre ne peut accéder à vos fichiers.</p>
+        <span class="feat-tag">JWT sécurisé</span>
+      </div>
+      <div class="feat-card" style="transition-delay:0.40s">
+        <div class="feat-icon">🔍</div>
+        <h3>Recherche dans les extractions</h3>
+        <p>Filtrez instantanément les résultats d'extraction par nom de fichier ou par contenu du résumé IA.</p>
+        <span class="feat-tag">Recherche temps-réel</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-tag">❓ FAQ</div>
+    <h2 class="section-title">Questions fréquentes</h2>
+    <p class="section-sub">Trouvez rapidement les réponses aux questions les plus posées.</p>
+
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Comment fonctionne l'extraction IA ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Après chaque upload, le contenu de votre fichier est envoyé au modèle <strong>Claude d'Anthropic</strong>. L'IA produit automatiquement : un <strong>résumé</strong> du document, une liste d'<strong>entités</strong> (personnes, organisations, dates, lieux…) et des <strong>données clés</strong> structurées (montants, numéros, identifiants…). Le tout est disponible directement dans la liste de fichiers et dans l'onglet "Données extraites".
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Quels types de fichiers sont supportés ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            La plateforme accepte les formats suivants : <strong>PDF</strong>, <strong>Word</strong> (.doc, .docx), <strong>Excel</strong> (.xls, .xlsx), <strong>Images</strong> (JPG, PNG, GIF, WebP), <strong>Vidéo</strong> (MP4, AVI…), <strong>Audio</strong> (MP3, WAV…), et tous les fichiers texte (<code>.txt</code>, <code>.csv</code>, <code>.json</code>, <code>.xml</code>, <code>.md</code>, etc.). La prévisualisation est disponible pour la plupart de ces formats.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Où configurer la clé API Anthropic ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            La clé se configure côté serveur dans le fichier <code>BackEnd/.env</code>, à la ligne :<br><br>
+            <code>ANTHROPIC_API_KEY=sk-ant-api03-xxxxxx</code><br><br>
+            Obtenez votre clé sur <strong>console.anthropic.com</strong> (section "API Keys"). Une fois la clé ajoutée, redémarrez le backend. Sans clé valide, les fichiers sont uploadés mais l'extraction IA reste désactivée.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Mes fichiers sont-ils visibles par d'autres utilisateurs ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Non. Chaque utilisateur ne peut accéder qu'à ses propres fichiers. L'authentification par <strong>token JWT</strong> garantit que toutes les requêtes sont vérifiées côté serveur. Les fichiers sont stockés avec votre <code>user_id</code> et filtrés strictement en base de données.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Comment consulter l'historique de mes actions ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Dans le <strong>Gestionnaire de fichiers</strong>, cliquez sur l'onglet <strong>"Historique"</strong> dans la barre de navigation. Vous y retrouvez toutes vos actions récentes (uploads et suppressions) avec la date, l'heure et le nom du fichier concerné.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">L'extraction IA est-elle instantanée ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            L'extraction se lance automatiquement après l'upload et prend généralement <strong>moins de 30 secondes</strong> selon la taille du document. Pendant ce temps, un indicateur "⏳ Extraction IA en cours..." s'affiche sur la fiche du fichier. La page se met à jour automatiquement dès que l'analyse est terminée.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span class="faq-q-text">Comment supprimer un fichier ?</span>
+          <span class="faq-chevron">›</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Cliquez sur l'icône 🗑️ à droite du fichier dans la liste. Une fenêtre de confirmation s'affiche pour éviter toute suppression accidentelle. La suppression est <strong>définitive et irréversible</strong> — le fichier et ses données IA associées sont effacés.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="avis">
+  <div class="container">
+    <div class="section-tag">⭐ Avis clients</div>
+    <h2 class="section-title">Ce que pensent nos utilisateurs</h2>
+    <p class="section-sub">Des retours authentiques de notre communauté. Partagez votre expérience !</p>
+
+    <!-- Summary -->
+    <div class="reviews-summary" id="review-summary" style="display:none">
+      <div class="rating-big">
+        <span class="rating-number" id="avg-rating">—</span>
+        <div class="stars-display" id="avg-stars"></div>
+        <span class="rating-count" id="review-count">— avis</span>
+      </div>
+      <div class="rating-bars" id="rating-bars"></div>
+    </div>
+
+    <!-- Cards -->
+    <div class="reviews-grid" id="reviews-grid">
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+      <div class="skeleton skeleton-card"></div>
+    </div>
+
+    <!-- Submit form -->
+    <div id="form-section">
+      <!-- Shown if logged in -->
+      <div class="review-form-card" id="review-form-card" style="display:none">
+        <div class="form-title">✍️ Partagez votre avis</div>
+        <p class="form-sub">Votre retour aide les autres utilisateurs et nous aide à améliorer la plateforme.</p>
+
+        <div class="star-picker" id="star-picker" aria-label="Sélectionner une note">
+          <button class="star-btn" data-val="1" title="1 étoile">⭐</button>
+          <button class="star-btn" data-val="2" title="2 étoiles">⭐</button>
+          <button class="star-btn" data-val="3" title="3 étoiles">⭐</button>
+          <button class="star-btn" data-val="4" title="4 étoiles">⭐</button>
+          <button class="star-btn" data-val="5" title="5 étoiles">⭐</button>
+        </div>
+        <span class="star-label" id="star-label">Cliquez pour noter</span>
+
+        <div class="form-field">
+          <label for="review-comment">Votre commentaire</label>
+          <textarea id="review-comment" placeholder="Décrivez votre expérience avec DocExtract AI…" maxlength="600"></textarea>
+        </div>
+
+        <div class="form-footer">
+          <span class="char-count" id="char-count">0 / 600</span>
+          <button class="btn-submit" id="submit-review-btn" disabled>
+            <span id="submit-text">Publier mon avis</span>
+          </button>
+        </div>
+        <div class="form-message" id="form-msg"></div>
+      </div>
+
+      <!-- Shown if NOT logged in -->
+      <div class="not-logged-notice" id="not-logged-notice" style="display:none">
+        💬 <a href="Login.html">Connectez-vous</a> pour partager votre avis sur la plateforme.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p>© 2026 <strong style="color:#e2e8f0">DocExtract AI</strong> · Ulmus Technologie</p>
+    <p style="margin-top:8px">
+      <a href="index.html">Gestionnaire de fichiers</a> ·
+      <a href="Profil.html">Profil</a> ·
+      <a href="Accueil.html">Accueil</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+  const API     = 'http://localhost:5000/api';
+  const REVIEWS = `${API}/reviews`;
+
+  function getToken()    { return localStorage.getItem('auth_token'); }
+  function authHeaders() { return { 'Content-Type':'application/json', Authorization:`Bearer ${getToken()}` }; }
+  function isLoggedIn()  { return !!getToken(); }
+
+  /* ── Navbar user ──────────────────────────────────────────── */
+  try {
+    const u = JSON.parse(localStorage.getItem('app_user'));
+    if (u?.name) document.getElementById('nav-username').textContent = u.name;
+  } catch {}
+  document.getElementById('user-avatar-img').src =
+    localStorage.getItem('app_avatar') ||
+    'https://ui-avatars.com/api/?name=U&background=6366f1&color=fff&size=80';
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('app_user');
+    window.location.href = 'Login.html';
+  });
+
+  /* ── FAQ accordion ────────────────────────────────────────── */
+  document.querySelectorAll('.faq-question').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item  = btn.closest('.faq-item');
+      const isOpen = item.classList.contains('open');
+      // close all
+      document.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      if (!isOpen) item.classList.add('open');
+    });
+  });
+
+  /* ── Scroll animations ────────────────────────────────────── */
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.step-card, .feat-card').forEach(el => observer.observe(el));
+
+  /* ── Stars helpers ────────────────────────────────────────── */
+  function starsHtml(rating, size = '1rem') {
+    let h = '';
+    for (let i = 1; i <= 5; i++) {
+      h += `<span class="review-star" style="font-size:${size};filter:${i <= rating ? 'none' : 'grayscale(1) opacity(0.25)'}">⭐</span>`;
+    }
+    return h;
+  }
+
+  function initials(name = '') {
+    return name.trim().split(/\s+/).slice(0,2).map(w => w[0]).join('').toUpperCase() || '?';
+  }
+
+  function formatDate(str) {
+    try {
+      return new Date(str).toLocaleDateString('fr-FR', { day:'numeric', month:'long', year:'numeric' });
+    } catch { return ''; }
+  }
+
+  /* ── Load reviews ─────────────────────────────────────────── */
+  async function loadReviews() {
+    const grid = document.getElementById('reviews-grid');
+    try {
+      const res = await fetch(REVIEWS);
+      const reviews = res.ok ? await res.json() : [];
+
+      // Stats
+      if (reviews.length > 0) {
+        const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
+        const rounded = Math.round(avg * 10) / 10;
+
+        document.getElementById('avg-rating').textContent  = rounded.toFixed(1);
+        document.getElementById('avg-stars').innerHTML     = starsHtml(Math.round(avg), '1.1rem');
+        document.getElementById('review-count').textContent = `${reviews.length} avis`;
+
+        const bars = document.getElementById('rating-bars');
+        bars.innerHTML = '';
+        for (let s = 5; s >= 1; s--) {
+          const cnt = reviews.filter(r => r.rating === s).length;
+          const pct = reviews.length ? Math.round(cnt / reviews.length * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'rating-bar-row';
+          row.innerHTML = `
+            <span>${s}</span>
+            <div class="rating-bar-bg">
+              <div class="rating-bar-fill" style="width:0%" data-pct="${pct}"></div>
+            </div>
+            <span>${cnt}</span>`;
+          bars.appendChild(row);
+        }
+        document.getElementById('review-summary').style.display = '';
+        // Animate bars after DOM paint
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('.rating-bar-fill').forEach(bar => {
+              bar.style.width = bar.dataset.pct + '%';
+            });
+          });
+        });
+      }
+
+      // Cards
+      grid.innerHTML = '';
+      if (reviews.length === 0) {
+        grid.innerHTML = `<div class="no-reviews">
+          <div class="no-reviews-icon">💬</div>
+          <p>Aucun avis pour l'instant. Soyez le premier à partager votre expérience !</p>
+        </div>`;
+        return;
+      }
+
+      reviews.forEach((r, idx) => {
+        const card = document.createElement('div');
+        card.className = 'review-card';
+        card.style.animationDelay = (idx * 0.06) + 's';
+        card.innerHTML = `
+          <div class="review-header">
+            <div class="review-avatar">${initials(r.user_name)}</div>
+            <div class="review-meta">
+              <div class="review-name">${escHtml(r.user_name)}</div>
+              <div class="review-date">${formatDate(r.created_at)}</div>
+            </div>
+          </div>
+          <div class="review-stars">${starsHtml(r.rating)}</div>
+          <p class="review-text">${escHtml(r.comment)}</p>`;
+        grid.appendChild(card);
+      });
+
+    } catch {
+      grid.innerHTML = `<div class="no-reviews">
+        <div class="no-reviews-icon">⚠️</div>
+        <p>Impossible de charger les avis. Vérifiez que le serveur est démarré.</p>
+      </div>`;
+    }
+  }
+
+  /* ── Review form ──────────────────────────────────────────── */
+  let selectedRating = 0;
+  const starLabels = ['','Mauvais','Passable','Bien','Très bien','Excellent !'];
+
+  if (isLoggedIn()) {
+    document.getElementById('review-form-card').style.display = '';
+
+    // Star picker
+    const starBtns = document.querySelectorAll('.star-btn');
+    starBtns.forEach(btn => {
+      btn.addEventListener('mouseenter', () => {
+        const val = +btn.dataset.val;
+        starBtns.forEach(b => b.classList.toggle('active', +b.dataset.val <= val));
+      });
+      btn.addEventListener('mouseleave', () => {
+        starBtns.forEach(b => b.classList.toggle('active', +b.dataset.val <= selectedRating));
+      });
+      btn.addEventListener('click', () => {
+        selectedRating = +btn.dataset.val;
+        starBtns.forEach(b => b.classList.toggle('active', +b.dataset.val <= selectedRating));
+        document.getElementById('star-label').textContent = starLabels[selectedRating];
+        validateForm();
+      });
+    });
+
+    // Char count
+    const textarea = document.getElementById('review-comment');
+    textarea.addEventListener('input', () => {
+      const len = textarea.value.length;
+      const cc  = document.getElementById('char-count');
+      cc.textContent = `${len} / 600`;
+      cc.classList.toggle('warn', len > 500);
+      validateForm();
+    });
+
+    function validateForm() {
+      const ok = selectedRating > 0 && textarea.value.trim().length >= 3;
+      document.getElementById('submit-review-btn').disabled = !ok;
+    }
+
+    document.getElementById('submit-review-btn').addEventListener('click', async () => {
+      const comment = textarea.value.trim();
+      if (!selectedRating || comment.length < 3) return;
+
+      const btn  = document.getElementById('submit-review-btn');
+      const msgEl = document.getElementById('form-msg');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span><span>Publication...</span>';
+      msgEl.className = 'form-message'; msgEl.style.display = 'none';
+
+      try {
+        const res  = await fetch(REVIEWS, {
+          method:'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ rating: selectedRating, comment })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erreur');
+
+        msgEl.textContent = '✅ Votre avis a été publié avec succès !';
+        msgEl.className   = 'form-message success';
+        textarea.value    = '';
+        selectedRating    = 0;
+        starBtns.forEach(b => b.classList.remove('active'));
+        document.getElementById('star-label').textContent = 'Cliquez pour noter';
+        document.getElementById('char-count').textContent = '0 / 600';
+        validateForm();
+        await loadReviews();
+      } catch (err) {
+        msgEl.textContent = '❌ ' + (err.message || 'Erreur lors de la publication.');
+        msgEl.className   = 'form-message error';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span id="submit-text">Publier mon avis</span>';
+      }
+    });
+
+  } else {
+    document.getElementById('not-logged-notice').style.display = '';
+  }
+
+  /* ── Helpers ──────────────────────────────────────────────── */
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Init
+  loadReviews();
+</script>
+</body>
+</html>

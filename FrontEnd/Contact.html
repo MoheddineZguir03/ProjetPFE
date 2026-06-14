@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact | DocExtract AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb; --primary-dark: #1e40af; --primary-light: #dbeafe; --accent: #0ea5e9;
+      --bg: #f8fafc; --text: #0f172a; --muted: #475569; --muted-2: #94a3b8;
+      --card: #ffffff; --border: #e2e8f0;
+      --shadow-sm: 0 2px 10px rgba(15,23,42,0.05);
+      --shadow: 0 10px 30px rgba(15,23,42,0.08);
+      --shadow-md: 0 18px 44px rgba(15,23,42,0.13);
+      --radius: 16px; --radius-lg: 22px;
+      --grad: linear-gradient(135deg, var(--primary), var(--accent));
+      --t: 0.25s ease;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 35%, #ffffff 100%);
+      line-height: 1.65; -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--grad); border-radius: 8px;
+      border: 2px solid transparent; background-clip: content-box;
+    }
+    .container { width: min(1120px, 92%); margin: 0 auto; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 0; gap: 12px; flex-wrap: wrap;
+    }
+    .logo { font-weight: 700; font-size: 1.1rem; color: var(--primary-dark); }
+    .menu-dynamic { display: flex; gap: 10px; }
+    .menu-item { position: relative; }
+    .menu-btn {
+      background: #fff; border: 1px solid #cbd5e1; color: var(--primary-dark);
+      border-radius: 10px; padding: 8px 12px; font-weight: 600; cursor: pointer; transition: background 0.2s;
+    }
+    .menu-btn:hover { background: #eff6ff; }
+    .menu-dropdown {
+      display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 180px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+      box-shadow: var(--shadow); padding: 6px; z-index: 30;
+    }
+    .menu-item.open .menu-dropdown { display: block; }
+    .menu-dropdown a {
+      display: block; padding: 8px 10px; border-radius: 8px;
+      text-decoration: none; color: var(--muted); font-size: 0.95rem;
+    }
+    .menu-dropdown a:hover { background: #eff6ff; color: var(--primary-dark); }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.active { color: var(--primary); }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-user {
+      display: flex; align-items: center; gap: 10px; color: var(--muted);
+      cursor: pointer; padding: 6px 12px; border-radius: 8px;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .nav-user:hover { background: #eff6ff; color: var(--primary); }
+    #nav-username { font-weight: 500; font-size: 0.95rem; }
+    .user-avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #ec0000);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-weight: 600; overflow: hidden; cursor: pointer; flex-shrink: 0;
+    }
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .logout-btn {
+      background: none; border: 1px solid #cbd5e1; color: var(--muted);
+      border-radius: 8px; padding: 6px 12px; font-size: 0.9rem;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .logout-btn:hover { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+
+    .hero { padding: 80px 0 48px; text-align: center; position: relative; }
+    .hero::before {
+      content: ''; position: absolute; left: 50%; top: -60px; width: 720px; height: 360px;
+      transform: translateX(-50%); z-index: -1; pointer-events: none;
+      background: radial-gradient(ellipse 50% 100% at 50% 0%, rgba(37,99,235,0.12), transparent 72%);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 9px;
+      background: var(--primary-light); color: var(--primary-dark);
+      padding: 7px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 700;
+      letter-spacing: 0.2px; margin-bottom: 20px;
+    }
+    .badge::before {
+      content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(14,165,233,0.18);
+    }
+    h1 {
+      margin: 0 0 16px; font-size: clamp(1.9rem, 4.2vw, 3.1rem); font-weight: 800;
+      letter-spacing: -0.6px; line-height: 1.15;
+    }
+    h1 .accent {
+      background: var(--grad); -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); margin: 0 auto 28px; max-width: 62ch; font-size: 1.04rem; }
+    .actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+    .btn {
+      border: none; border-radius: 12px; padding: 13px 24px;
+      font-weight: 700; font-size: 0.95rem; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 9px;
+      transition: transform var(--t), box-shadow var(--t), background var(--t), border-color var(--t);
+    }
+    .btn-primary { background: var(--grad); color: #fff; box-shadow: 0 10px 26px rgba(37,99,235,0.32); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(37,99,235,0.42); }
+    .btn-secondary { background: #fff; color: var(--primary-dark); border: 1.5px solid var(--border); }
+    .btn-secondary:hover { background: #eff6ff; border-color: #bfdbfe; transform: translateY(-2px); }
+
+    section { padding: 36px 0 28px; }
+    .section-tag {
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--primary-light); color: var(--primary-dark);
+      padding: 5px 14px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.6px; text-transform: uppercase; margin-bottom: 12px;
+    }
+    .section-title { font-size: clamp(1.4rem, 2.6vw, 1.8rem); font-weight: 800; letter-spacing: -0.4px; margin: 0 0 10px; }
+    .section-intro { margin: 0 0 26px; color: var(--muted); max-width: 640px; font-size: 0.98rem; }
+
+    .contact-link {
+      display: inline-flex; align-items: center; gap: 6px; color: var(--primary-dark); font-weight: 700;
+      text-decoration: none; font-size: 0.9rem; transition: gap var(--t), color var(--t);
+    }
+    .contact-link:hover { gap: 10px; color: var(--primary); }
+
+    /* Two-column layout: coordinates + map / message form */
+    .contact-layout { display: grid; gap: 28px; grid-template-columns: 1fr 1.25fr; align-items: start; }
+
+    .contact-info { display: flex; flex-direction: column; gap: 20px; }
+    .info-item { display: flex; align-items: flex-start; gap: 16px; }
+    .info-icon {
+      width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 1.2rem;
+      background: var(--primary-light); color: var(--primary-dark);
+    }
+    .info-item h4 { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: var(--text); }
+    .info-item p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .info-item p a { color: var(--muted); text-decoration: none; transition: color var(--t); }
+    .info-item p a:hover { color: var(--primary-dark); text-decoration: underline; }
+
+    .map-card {
+      margin-top: 4px; border-radius: var(--radius-lg); overflow: hidden;
+      border: 1px solid var(--border); box-shadow: var(--shadow-sm); background: var(--card);
+    }
+    .map-card iframe { display: block; width: 100%; height: 230px; border: 0; }
+
+    /* Message form */
+    .contact-form-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 32px; box-shadow: var(--shadow-sm);
+    }
+    .contact-form-card h3 {
+      margin: 0 0 22px; font-size: 1.3rem; font-weight: 800; color: var(--text); letter-spacing: -0.3px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+    .form-field label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+    .form-field label .req { color: var(--primary); }
+    .form-field input, .form-field select, .form-field textarea {
+      padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.92rem; font-family: inherit; color: var(--text); background: #fff;
+      outline: none; transition: border-color var(--t), box-shadow var(--t);
+    }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+      border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+    }
+    .form-field textarea { resize: vertical; min-height: 120px; }
+    .btn-submit {
+      width: 100%; border: none; border-radius: 12px; padding: 14px;
+      background: var(--grad); color: #fff; font-weight: 700; font-size: 0.98rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      transition: transform var(--t), box-shadow var(--t);
+      box-shadow: 0 10px 26px rgba(37,99,235,0.32);
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(37,99,235,0.42); }
+    .form-message {
+      margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-size: 0.875rem;
+      font-weight: 600; text-align: center; display: none;
+    }
+    .form-message.success { background: var(--primary-light); color: var(--primary-dark); display: block; }
+
+    .reasons-list { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0,1fr)); list-style: none; margin: 0; padding: 0; }
+    .reasons-list li {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; color: var(--muted); font-size: 0.95rem;
+      display: flex; align-items: flex-start; gap: 12px;
+      transition: transform var(--t), box-shadow var(--t), border-color var(--t);
+    }
+    .reasons-list li:hover { transform: translateY(-3px); box-shadow: var(--shadow-sm); border-color: rgba(37,99,235,0.22); }
+    .reasons-list li::before {
+      content: "✓"; flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--primary-light); color: var(--primary-dark); font-weight: 800; font-size: 0.78rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    footer {
+      margin-top: 52px; border-top: 1px solid var(--border);
+      padding: 26px 0 34px; color: var(--muted); font-size: 0.92rem; text-align: center;
+    }
+    @media (max-width: 920px) {
+      .nav { flex-wrap: wrap; gap: 10px; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .reasons-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+      .contact-form-card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">Ulmus Technologie • DocExtract AI</div>
+      <nav class="menu-dynamic" id="menu-dynamic" aria-label="Menu dynamique"></nav>
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="Accueil.html">Accueil</a>
+        <a href="index.html">Application</a>
+        <a href="Aide.html">Aide</a>
+        <a href="Contact.html" class="active">Contact</a>
+      </nav>
+      <div class="nav-right">
+        <a class="nav-user" href="Profil.html" title="Voir le profil">
+          <span id="nav-username">Utilisateur</span>
+          <label class="user-avatar" title="Photo de profil">
+            <img id="user-avatar-img" src="" alt="Photo de profil" />
+          </label>
+        </a>
+        <button class="logout-btn" id="logoutBtn" title="Se déconnecter">Déconnexion</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="badge">Contactez-nous</span>
+      <h1>Toute l'équipe <span class="accent">Ulmus Technologie</span> est à votre écoute</h1>
+      <p>Une question sur DocExtract AI, besoin d'assistance, une idée de partenariat ou simplement envie d'en savoir plus sur notre entreprise ? Voici tous les moyens de nous joindre.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="mailto:contact@ulmus.tn">✉️ Nous écrire un e-mail</a>
+        <a class="btn btn-secondary" href="tel:+21629257738">📞 Nous appeler</a>
+      </div>
+    </section>
+
+    <section id="coordonnees">
+      <span class="section-tag">📇 Coordonnées</span>
+      <h2 class="section-title">Nos coordonnées</h2>
+      <p class="section-intro">N'hésitez pas à nous contacter pour toute question ou demande de devis.</p>
+
+      <div class="contact-layout">
+        <div class="contact-info">
+          <div class="info-item">
+            <div class="info-icon">📍</div>
+            <div>
+              <h4>Adresse</h4>
+              <p>Malek Centre, Bloc A 1er étage, Appartement n°5, Centre Urbain Nord</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">✉️</div>
+            <div>
+              <h4>Email</h4>
+              <p><a href="mailto:contact@ulmus.tn">contact@ulmus.tn</a></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">📞</div>
+            <div>
+              <h4>Téléphone</h4>
+              <p><a href="tel:+21629257738">+216 29 25 77 38</a></p>
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-icon">🕐</div>
+            <div>
+              <h4>Horaires</h4>
+              <p>Lun - Ven : 9h00 - 18h00</p>
+            </div>
+          </div>
+
+          <div class="map-card">
+            <iframe
+              src="https://www.google.com/maps?q=36.844139,10.197472&output=embed"
+              width="100%" height="230" style="border:0;"
+              allowfullscreen="" loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Localisation de Ulmus Technologie sur Google Maps"></iframe>
+          </div>
+          <a class="contact-link" style="display: inline-block; margin-top: 4px;" href="https://www.google.com/maps?q=36.844139,10.197472" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps →</a>
+        </div>
+
+        <div class="contact-form-card">
+          <h3>Envoyez-nous un message</h3>
+          <form id="contact-form">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="cf-name">Nom complet <span class="req">*</span></label>
+                <input type="text" id="cf-name" placeholder="Votre nom" required>
+              </div>
+              <div class="form-field">
+                <label for="cf-email">Email <span class="req">*</span></label>
+                <input type="email" id="cf-email" placeholder="votre@email.com" required>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="cf-company">Entreprise</label>
+              <input type="text" id="cf-company" placeholder="Nom de votre entreprise">
+            </div>
+            <div class="form-field">
+              <label for="cf-subject">Sujet <span class="req">*</span></label>
+              <select id="cf-subject" required>
+                <option value="" disabled selected>Sélectionnez un sujet</option>
+                <option value="Support technique">Support technique</option>
+                <option value="Demande de devis">Demande de devis</option>
+                <option value="Partenariat">Partenariat</option>
+                <option value="Suggestion">Suggestion</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="cf-message">Message <span class="req">*</span></label>
+              <textarea id="cf-message" rows="5" placeholder="Décrivez votre projet ou votre demande..." required></textarea>
+            </div>
+            <button type="submit" class="btn-submit">📨 Envoyer le message</button>
+            <div class="form-message" id="cf-msg"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="raisons">
+      <span class="section-tag">💬 Assistance</span>
+      <h2 class="section-title">Pourquoi nous contacter ?</h2>
+      <ul class="reasons-list">
+        <li>Besoin d'aide pour utiliser DocExtract AI ou comprendre l'extraction IA</li>
+        <li>Signaler un problème technique ou un bug rencontré sur la plateforme</li>
+        <li>Proposer une idée de fonctionnalité ou un partenariat</li>
+        <li>Poser une question sur la sécurité ou la confidentialité de vos données</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © 2026 Ulmus — DocExtract AI. Contact : contact@ulmus.tn | +216 29 25 77 38
+    </div>
+  </footer>
+
+  <script>
+    const API = 'http://localhost:5000/api';
+
+    function getToken() { return localStorage.getItem('auth_token'); }
+
+    function loadUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem('app_user'));
+        if (u?.name) document.getElementById('nav-username').textContent = u.name;
+      } catch {}
+      const av  = localStorage.getItem('app_avatar');
+      const img = document.getElementById('user-avatar-img');
+      img.src = av || `https://ui-avatars.com/api/?name=U&background=2563eb&color=fff&size=80`;
+    }
+
+    async function refreshUser() {
+      const token = getToken();
+      if (!token) return;
+      try {
+        const res  = await fetch(`${API}/auth/me`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const user = await res.json();
+        localStorage.setItem('app_user', JSON.stringify(user));
+        document.getElementById('nav-username').textContent = user.name;
+        if (user.avatar_data) {
+          localStorage.setItem('app_avatar', user.avatar_data);
+          document.getElementById('user-avatar-img').src = user.avatar_data;
+        }
+      } catch {}
+    }
+
+    document.getElementById('contact-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const name    = document.getElementById('cf-name').value.trim();
+      const email   = document.getElementById('cf-email').value.trim();
+      const company = document.getElementById('cf-company').value.trim();
+      const subject = document.getElementById('cf-subject').value;
+      const message = document.getElementById('cf-message').value.trim();
+
+      const mailSubject = encodeURIComponent(`[DocExtract AI] ${subject} — ${name}`);
+      const mailBody = encodeURIComponent(
+        `Nom : ${name}\nEmail : ${email}` +
+        (company ? `\nEntreprise : ${company}` : '') +
+        `\nSujet : ${subject}\n\nMessage :\n${message}`
+      );
+      window.location.href = `mailto:contact@ulmus.tn?subject=${mailSubject}&body=${mailBody}`;
+
+      const msg = document.getElementById('cf-msg');
+      msg.textContent = '✅ Votre client e-mail va s\'ouvrir avec votre message pré-rempli, prêt à être envoyé à contact@ulmus.tn.';
+      msg.className = 'form-message success';
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('auth_token');
+      localStorage.removeItem('app_user');
+      window.location.href = 'Login.html';
+    });
+
+    const menuConfig = [
+      { label: "Fichiers",   links: [{ text: "Gestionnaire de fichiers", href: "index.html" }, { text: "Profil & Historique", href: "Profil.html" }] },
+      { label: "Paramètres", links: [{ text: "Profil", href: "Profil.html" }, { text: "Connexion / Compte", href: "Login.html" }] },
+      { label: "Aide",       links: [{ text: "Centre d'aide", href: "Aide.html" }, { text: "À propos", href: "Accueil.html#entreprise" }, { text: "Contact", href: "Contact.html" }] }
+    ];
+
+    const dynamicMenu = document.getElementById("menu-dynamic");
+    menuConfig.forEach(menu => {
+      const item = document.createElement("div");
+      item.className = "menu-item";
+      const btn = document.createElement("button");
+      btn.className = "menu-btn"; btn.type = "button"; btn.textContent = menu.label;
+      const dd = document.createElement("div");
+      dd.className = "menu-dropdown";
+      menu.links.forEach(link => {
+        const a = document.createElement("a");
+        a.href = link.href; a.textContent = link.text; dd.appendChild(a);
+      });
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".menu-item").forEach(el => { if (el !== item) el.classList.remove("open"); });
+        item.classList.toggle("open");
+      });
+      item.appendChild(btn); item.appendChild(dd); dynamicMenu.appendChild(item);
+    });
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".menu-dynamic")) document.querySelectorAll(".menu-item").forEach(el => el.classList.remove("open"));
+    });
+
+    loadUser();
+    refreshUser();
+  </script>
+</body>
+</html>

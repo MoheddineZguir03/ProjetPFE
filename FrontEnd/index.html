@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestionnaire de Fichiers | DocExtract AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design Tokens ── */
+    :root {
+      --primary:        #6366f1;
+      --primary-hover:  #4f46e5;
+      --primary-dark:   #4338ca;
+      --primary-light:  #e0e7ff;
+      --secondary:      #8b5cf6;
+      --success:        #10b981;
+      --success-light:  #d1fae5;
+      --success-dark:   #059669;
+      --danger:         #ef4444;
+      --danger-light:   #fee2e2;
+      --danger-dark:    #dc2626;
+      --warning-light:  #fef3c7;
+      --bg:             #f8fafc;
+      --bg-secondary:   #f1f5f9;
+      --surface:        #ffffff;
+      --border:         #e2e8f0;
+      --border-2:       #cbd5e1;
+      --text:           #1e293b;
+      --text-2:         #64748b;
+      --text-3:         #94a3b8;
+      --shadow-sm:      0 1px 2px rgba(0,0,0,0.05);
+      --shadow:         0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+      --shadow-md:      0 8px 12px -2px rgba(0,0,0,0.12), 0 3px 7px -3px rgba(0,0,0,0.1);
+      --shadow-lg:      0 16px 24px -4px rgba(0,0,0,0.15);
+      --shadow-xl:      0 20px 40px -8px rgba(0,0,0,0.2);
+      --grad-primary:   linear-gradient(135deg,#6366f1 0%,#4f46e5 100%);
+      --grad-accent:    linear-gradient(135deg,#8b5cf6 0%,#6366f1 100%);
+      --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 18px; --r-full: 9999px;
+      --t-fast: 0.15s ease; --t-base: 0.25s ease;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+    html { scroll-behavior:smooth; -webkit-font-smoothing:antialiased; }
+
+    body {
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+      background: linear-gradient(160deg, var(--bg) 0%, #f1f5f9 100%);
+      color: var(--text);
+      font-size: 14px;
+      min-height: 100vh;
+    }
+
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-track { background:transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--grad-primary); border-radius:8px;
+      border:2px solid transparent; background-clip:content-box;
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 0 32px;
+      display: flex; justify-content:space-between; align-items:center;
+      height: 64px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .nav-left  { display:flex; align-items:center; gap:28px; }
+    .nav-right { display:flex; align-items:center; gap:10px; }
+
+    .logo {
+      font-size:1.2rem; font-weight:800; color:#fff;
+      display:flex; align-items:center; gap:9px; letter-spacing:-0.3px;
+    }
+    .logo-dot {
+      width:8px; height:8px; border-radius:50%;
+      background: var(--grad-primary);
+    }
+
+    .nav-menu { display:flex; gap:4px; list-style:none; }
+    .nav-menu a {
+      color:#94a3b8; text-decoration:none;
+      font-size:0.875rem; font-weight:500;
+      padding:6px 12px; border-radius:var(--r-md);
+      transition:all var(--t-fast);
+    }
+    .nav-menu a:hover, .nav-menu a.active { background:rgba(255,255,255,0.08); color:#e2e8f0; }
+
+    .nav-user {
+      display:flex; align-items:center; gap:9px;
+      color:#94a3b8; cursor:pointer;
+      padding:5px 12px; border-radius:var(--r-md);
+      text-decoration:none; font-size:0.875rem; font-weight:500;
+      transition:all var(--t-fast);
+    }
+    .nav-user:hover { background:rgba(255,255,255,0.08); color:#e2e8f0; }
+
+    .user-avatar {
+      width:32px; height:32px; border-radius:50%;
+      background: var(--grad-primary);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-weight:700; font-size:0.8rem;
+      overflow:hidden; flex-shrink:0;
+    }
+    .user-avatar img { width:100%; height:100%; object-fit:cover; }
+
+    .btn-logout {
+      background:none; border:1px solid #334155;
+      color:#64748b; border-radius:var(--r-md);
+      padding:6px 14px; font-size:0.83rem; font-weight:600;
+      cursor:pointer; font-family:inherit; transition:all var(--t-fast);
+    }
+    .btn-logout:hover { background:var(--danger-light); color:var(--danger); border-color:#fca5a5; }
+
+    /* ── Layout ── */
+    .page { max-width:960px; margin:0 auto; padding:32px 20px; }
+
+    /* ── Page header ── */
+    .page-header {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      padding: 22px 28px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border);
+      display: flex; justify-content:space-between; align-items:center;
+      flex-wrap: wrap; gap: 14px;
+      position: relative; overflow: hidden;
+    }
+    .page-header::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:3px;
+      background: var(--grad-primary);
+    }
+    .page-header-left h1 {
+      font-size:1.45rem; font-weight:800; letter-spacing:-0.4px;
+      background: var(--grad-primary);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .page-header-left p { font-size:0.83rem; color:var(--text-2); margin-top:3px; font-weight:500; }
+
+    .file-count-badge {
+      background: var(--primary-light); color: var(--primary-hover);
+      padding: 7px 16px; border-radius: var(--r-full);
+      font-size: 0.83rem; font-weight: 700;
+      border: 1px solid rgba(99,102,241,0.25);
+    }
+
+    /* ── Drop zone ── */
+    .drop-zone {
+      background: var(--surface);
+      border: 2px dashed var(--border);
+      border-radius: var(--r-xl);
+      padding: 48px 40px;
+      text-align: center;
+      cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: border-color var(--t-base), background var(--t-base),
+                  transform var(--t-base), box-shadow var(--t-base);
+      margin-bottom: 20px;
+    }
+    .drop-zone::before {
+      content:''; position:absolute; top:-40%; right:-5%;
+      width:260px; height:260px; border-radius:50%;
+      background: radial-gradient(circle, rgba(99,102,241,0.07) 0%, transparent 70%);
+      pointer-events:none;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: linear-gradient(135deg, rgba(224,231,255,0.5) 0%, rgba(139,92,246,0.05) 100%);
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+    .drop-zone input { display:none; }
+    .dz-icon { font-size:2.6rem; margin-bottom:12px; display:block;
+               filter:drop-shadow(0 2px 8px rgba(99,102,241,0.25)); }
+    .dz-title { font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:6px; }
+    .dz-sub   { font-size:0.875rem; color:var(--text-2); font-weight:500; }
+    .dz-link  { color:var(--primary); font-weight:600; }
+
+    /* ── File list card ── */
+    .file-list-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .file-list-header {
+      padding: 14px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex; justify-content:space-between; align-items:center;
+      background: linear-gradient(135deg, rgba(99,102,241,0.03) 0%, rgba(139,92,246,0.03) 100%);
+    }
+    .file-list-header span { font-size:0.83rem; font-weight:600; color:var(--text-2); }
+    .btn-clear-all {
+      background: none; border: 1px solid var(--border);
+      color: var(--danger); border-radius: var(--r-md);
+      padding: 5px 12px; font-size: 0.8rem; font-weight:600;
+      cursor:pointer; font-family:inherit; transition:all var(--t-fast);
+    }
+    .btn-clear-all:hover { background:var(--danger-light); border-color:var(--danger); }
+
+    .file-list { list-style:none; }
+
+    /* ── Empty state ── */
+    .empty-state {
+      padding: 60px 40px; text-align:center; color:var(--text-2);
+    }
+    .empty-state-icon { font-size:2.8rem; margin-bottom:12px; opacity:0.4; }
+    .empty-state p { font-size:0.9rem; font-weight:500; }
+
+    /* ── File item ── */
+    .file-item {
+      border-bottom: 1px solid var(--border);
+      animation: slideIn 0.3s ease-out both;
+    }
+    .file-item:last-child { border-bottom:none; }
+
+    @keyframes slideIn {
+      from { opacity:0; transform:translateX(-12px); }
+      to   { opacity:1; transform:translateX(0); }
+    }
+
+    .file-item-row {
+      display:flex; align-items:center;
+      padding: 16px 22px;
+      transition: background var(--t-fast);
+    }
+    .file-item-row:hover { background: linear-gradient(90deg, rgba(99,102,241,0.025) 0%, transparent 100%); }
+
+    .file-icon {
+      width:48px; height:48px; border-radius:var(--r-lg);
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.55rem; margin-right:14px; flex-shrink:0;
+    }
+    .file-info { flex:1; min-width:0; }
+    .file-name {
+      font-weight:700; font-size:0.925rem; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-bottom:4px;
+    }
+    .file-meta {
+      font-size:0.78rem; color:var(--text-2); font-weight:500;
+      display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    }
+    .file-meta-sep { color:var(--text-3); }
+
+    /* Extraction status badges */
+    .ex-badge {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:2px 9px; border-radius:var(--r-full);
+      font-size:0.72rem; font-weight:700;
+    }
+    .ex-badge.processing { background:#ede9fe; color:#6d28d9; }
+    .ex-badge.done       { background:var(--success-light); color:var(--success-dark); }
+    .ex-badge.warn       { background:var(--warning-light); color:#92400e; }
+
+    .ai-spinner {
+      width:9px; height:9px; border:2px solid #c4b5fd;
+      border-top-color:#6d28d9; border-radius:50%;
+      display:inline-block; animation:spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+
+    /* Progress bar */
+    .progress-container {
+      width:100%; height:3px; background:var(--border);
+      border-radius:var(--r-full); margin-top:8px; overflow:hidden;
+    }
+    .progress-bar {
+      height:100%; border-radius:var(--r-full);
+      background: var(--grad-primary);
+      transition:width 0.3s ease;
+    }
+
+    /* File actions */
+    .file-actions { display:flex; gap:6px; margin-left:12px; flex-shrink:0; }
+    .btn-action {
+      background:none; border:none; cursor:pointer;
+      padding:8px 10px; border-radius:var(--r-md);
+      font-size:1rem; transition:all var(--t-fast);
+      display:flex; align-items:center;
+    }
+    .btn-preview:hover { background:var(--primary-light); }
+    .btn-delete:hover  { background:var(--danger-light); }
+
+    /* AI toggle button */
+    .btn-ai-toggle {
+      display:inline-flex; align-items:center; gap:6px;
+      margin-top:8px; padding:4px 11px;
+      background:linear-gradient(135deg,#ede9fe,#e0e7ff);
+      border:1px solid rgba(99,102,241,0.25);
+      color:var(--primary-hover); border-radius:var(--r-md);
+      font-size:0.75rem; font-weight:600;
+      cursor:pointer; font-family:inherit;
+      transition:all var(--t-fast);
+    }
+    .btn-ai-toggle:hover { background:var(--primary-light); transform:translateY(-1px); }
+    .btn-ai-toggle .chevron { transition:transform var(--t-fast); }
+    .btn-ai-toggle.open .chevron { transform:rotate(90deg); }
+
+    /* ── AI Data Panel ── */
+    .ai-data-panel {
+      margin: 0 22px 16px 84px;
+      background: linear-gradient(135deg,#fafafe 0%,#f5f3ff 100%);
+      border: 1px solid rgba(99,102,241,0.18);
+      border-radius: var(--r-lg);
+      overflow:hidden;
+      animation: fadeIn 0.2s ease-out both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity:0; transform:translateY(-4px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .ai-section {
+      padding:12px 16px;
+      border-bottom: 1px solid rgba(99,102,241,0.1);
+    }
+    .ai-section:last-child { border-bottom:none; }
+
+    .ai-section-label {
+      font-size:0.68rem; font-weight:700; text-transform:uppercase;
+      letter-spacing:0.6px; color:var(--text-2); margin-bottom:8px;
+      display:flex; align-items:center; gap:6px;
+    }
+    .ai-section-count {
+      background:var(--primary-light); color:var(--primary);
+      padding:1px 7px; border-radius:var(--r-full);
+      font-size:0.65rem; font-weight:700;
+    }
+
+    .ai-summary-text {
+      font-size:0.87rem; color:var(--text); line-height:1.72;
+    }
+
+    .ai-tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .ai-tag {
+      background:rgba(139,92,246,0.1); color:#6d28d9;
+      padding:3px 10px; border-radius:var(--r-full);
+      font-size:0.75rem; font-weight:600;
+      border:1px solid rgba(139,92,246,0.2);
+    }
+
+    .ai-keydata-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+      gap:6px;
+    }
+    .ai-keydata-item {
+      background:rgba(255,255,255,0.75);
+      border:1px solid rgba(99,102,241,0.12);
+      border-radius:var(--r-sm); padding:7px 11px;
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .ai-kd-label {
+      font-size:0.67rem; font-weight:700; color:var(--primary);
+      text-transform:capitalize; letter-spacing:0.3px;
+    }
+    .ai-kd-value { font-size:0.83rem; color:var(--text); font-weight:500; }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(15,23,42,0.55);
+      backdrop-filter:blur(6px);
+      z-index:1000; align-items:center; justify-content:center; padding:20px;
+    }
+    .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease-out both; }
+
+    .modal-box {
+      background:var(--surface); border-radius:var(--r-xl);
+      max-width:800px; width:100%; max-height:88vh;
+      display:flex; flex-direction:column;
+      box-shadow:var(--shadow-xl); border:1px solid var(--border);
+      animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1) both;
+      overflow:hidden;
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform:translateY(20px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+
+    .modal-head {
+      padding:18px 22px; border-bottom:1px solid var(--border);
+      display:flex; justify-content:space-between; align-items:center;
+      background:linear-gradient(135deg,var(--bg) 0%,var(--bg-secondary) 100%);
+      flex-shrink:0;
+    }
+    .modal-head h3 {
+      font-size:0.975rem; font-weight:700; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-right:14px;
+    }
+    .modal-meta { font-size:0.8rem; color:var(--text-2); margin-top:2px; font-weight:500; }
+
+    .btn-modal-close {
+      background:var(--surface); border:1.5px solid var(--border);
+      width:34px; height:34px; border-radius:50%;
+      cursor:pointer; font-size:1rem;
+      display:flex; align-items:center; justify-content:center;
+      transition:all var(--t-base); color:var(--text-2); flex-shrink:0; font-weight:700;
+    }
+    .btn-modal-close:hover {
+      background:var(--danger); border-color:var(--danger);
+      color:#fff; transform:rotate(90deg);
+    }
+
+    .modal-body { padding:22px; overflow:auto; flex:1; }
+    .modal-body img { max-width:100%; max-height:480px; border-radius:var(--r-lg); margin:0 auto; display:block; object-fit:contain; box-shadow:var(--shadow-md); }
+    .modal-body iframe { width:100%; height:480px; border:none; border-radius:var(--r-lg); }
+    .modal-body video  { width:100%; border-radius:var(--r-lg); }
+    .modal-body audio  { width:100%; margin-top:8px; }
+    .modal-body pre {
+      background:#1e1e2e; color:#cdd6f4;
+      padding:18px; border-radius:var(--r-lg);
+      font-size:0.82rem; white-space:pre-wrap; word-break:break-all;
+      max-height:480px; overflow-y:auto; font-family:'Courier New',monospace;
+      line-height:1.6;
+    }
+    .no-preview {
+      padding:40px 20px; text-align:center; color:var(--text-2);
+      background:var(--bg); border-radius:var(--r-lg);
+      border:1px dashed var(--border); font-size:0.9rem;
+    }
+
+    /* ── Delete confirm ── */
+    .delete-overlay {
+      display:none; position:fixed; inset:0;
+      background:rgba(15,23,42,0.5); backdrop-filter:blur(4px);
+      z-index:1001; align-items:center; justify-content:center; padding:20px;
+    }
+    .delete-overlay.open { display:flex; animation:fadeIn 0.2s ease-out both; }
+    .delete-box {
+      background:var(--surface); border-radius:var(--r-xl);
+      padding:36px 32px; max-width:380px; width:100%;
+      box-shadow:var(--shadow-xl); border:1px solid var(--border);
+      text-align:center; animation:slideUp 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .delete-box .del-icon { font-size:3rem; margin-bottom:14px; }
+    .delete-box h3 { font-size:1.15rem; font-weight:700; margin-bottom:8px; }
+    .delete-box p  { color:var(--text-2); font-size:0.875rem; margin-bottom:26px; line-height:1.6; }
+    .delete-actions { display:flex; gap:10px; justify-content:center; }
+    .btn-cancel {
+      padding:10px 22px; border-radius:var(--r-md);
+      background:var(--bg-secondary); color:var(--text);
+      border:1.5px solid var(--border); font-weight:600; font-size:0.875rem;
+      cursor:pointer; font-family:inherit; transition:all var(--t-base);
+    }
+    .btn-cancel:hover { background:var(--border); }
+    .btn-del-confirm {
+      padding:10px 22px; border-radius:var(--r-md);
+      background:linear-gradient(135deg,var(--danger) 0%,var(--danger-dark) 100%);
+      color:#fff; border:none; font-weight:700; font-size:0.875rem;
+      cursor:pointer; font-family:inherit;
+      box-shadow:0 3px 10px rgba(239,68,68,0.3);
+      transition:all var(--t-base);
+    }
+    .btn-del-confirm:hover { transform:translateY(-2px); box-shadow:0 6px 16px rgba(239,68,68,0.4); }
+
+    /* ── Responsive ── */
+    @media (max-width:768px) {
+      nav { padding:0 16px; }
+      .nav-menu { display:none; }
+      .page { padding:20px 14px; }
+      .ai-data-panel { margin-left:16px; margin-right:16px; }
+      .ai-keydata-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:480px) {
+      .page-header { flex-direction:column; align-items:flex-start; }
+      .delete-actions { flex-direction:column; }
+      .btn-cancel, .btn-del-confirm { width:100%; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <div class="nav-left">
+    <div class="logo">
+      <span class="logo-dot"></span>
+      DocExtract AI
+    </div>
+    <ul class="nav-menu">
+      <li><a href="Accueil.html">Accueil</a></li>
+      <li><a href="index.html" class="active">Fichiers</a></li>
+      <li><a href="Profil.html">Profil</a></li>
+      <li><a href="Aide.html">Aide</a></li>
+    </ul>
+  </div>
+  <div class="nav-right">
+    <a class="nav-user" href="Profil.html">
+      <span id="nav-username">Utilisateur</span>
+      <div class="user-avatar">
+        <img id="user-avatar-img" src="" alt="Avatar" />
+      </div>
+    </a>
+    <button class="btn-logout" id="logoutBtn">Déconnexion</button>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1>Gestionnaire de Fichiers</h1>
+      <p>Gestion centralisée de vos documents</p>
+    </div>
+    <span class="file-count-badge" id="file-count">0 fichier</span>
+  </div>
+
+  <!-- Drop zone -->
+  <div class="drop-zone" id="drop-zone">
+    <span class="dz-icon">☁️</span>
+    <div class="dz-title">Glissez-déposez vos fichiers ici</div>
+    <div class="dz-sub">ou <span class="dz-link">cliquez pour parcourir</span></div>
+    <input type="file" id="file-input" multiple />
+  </div>
+
+  <!-- File list -->
+  <div class="file-list-card">
+    <div class="file-list-header">
+      <span id="file-list-label">0 fichier</span>
+      <button class="btn-clear-all" id="btn-clear-all" style="display:none">Tout effacer</button>
+    </div>
+    <ul class="file-list" id="file-list">
+      <li>
+        <div class="empty-state">
+          <div class="empty-state-icon">📂</div>
+          <p>Aucun fichier pour le moment</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="modalFileName">—</h3>
+        <div class="modal-meta" id="modalFileMeta">—</div>
+      </div>
+      <button class="btn-modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalPreview"></div>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="delete-overlay" id="deleteModal">
+  <div class="delete-box">
+    <div class="del-icon">🗑️</div>
+    <h3>Supprimer ce fichier ?</h3>
+    <p>Cette action est irréversible.</p>
+    <div class="delete-actions">
+      <button class="btn-cancel" id="deleteCancelBtn">Annuler</button>
+      <button class="btn-del-confirm" id="deleteConfirmBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL   = 'http://localhost:5000';
+  const API_FILES = `${API_URL}/api/files`;
+
+  function getToken()    { return localStorage.getItem('auth_token'); }
+  function authHeaders() { return { Authorization: `Bearer ${getToken()}` }; }
+
+  if (!getToken()) window.location.href = 'Login.html';
+
+  // Navbar user
+  try {
+    const u = JSON.parse(localStorage.getItem('app_user'));
+    if (u?.name) document.getElementById('nav-username').textContent = u.name;
+  } catch {}
+  const _img = document.getElementById('user-avatar-img');
+  _img.src = localStorage.getItem('app_avatar') ||
+    'https://ui-avatars.com/api/?name=U&background=6366f1&color=fff&size=80';
+
+  document.getElementById('logoutBtn').addEventListener('click', () => {
+    localStorage.removeItem('auth_token');
+    localStorage.removeItem('app_user');
+    window.location.href = 'Login.html';
+  });
+
+  const dropZone  = document.getElementById('drop-zone');
+  const fileInput = document.getElementById('file-input');
+  const fileList  = document.getElementById('file-list');
+
+  // ── Helpers ─────────────────────────────────────────────────────────
+  function getFileIcon(mime = '', ext = '') {
+    if (mime.startsWith('image/'))  return '🖼️';
+    if (mime.startsWith('video/'))  return '🎬';
+    if (mime.startsWith('audio/'))  return '🎵';
+    if (mime.includes('pdf') || ext === 'PDF') return '📄';
+    if (mime.includes('word') || ext === 'DOCX' || ext === 'DOC') return '📝';
+    if (mime.includes('excel') || ext === 'XLSX' || ext === 'XLS') return '📊';
+    if (mime.includes('zip') || mime.includes('compressed')) return '📦';
+    return '📁';
+  }
+
+  function getFileColor(mime = '') {
+    if (mime.startsWith('image/')) return '#ec4899';
+    if (mime.startsWith('video/')) return '#8b5cf6';
+    if (mime.startsWith('audio/')) return '#f59e0b';
+    if (mime.includes('pdf'))      return '#ef4444';
+    if (mime.includes('word') || mime.includes('document')) return '#3b82f6';
+    if (mime.includes('excel') || mime.includes('sheet'))   return '#10b981';
+    return '#6366f1';
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '0 B';
+    const k = 1024, s = ['B','KB','MB','GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k,i)).toFixed(1)) + ' ' + s[i];
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function updateUI() {
+    const items = fileList.querySelectorAll('li[data-file-id]');
+    const n = items.length;
+    document.getElementById('file-count').textContent = `${n} fichier${n > 1 ? 's' : ''}`;
+    document.getElementById('file-list-label').textContent = `${n} fichier${n > 1 ? 's' : ''}`;
+    document.getElementById('btn-clear-all').style.display = n > 0 ? '' : 'none';
+  }
+
+  function removeEmptyState() {
+    const empty = fileList.querySelector('.empty-state')?.closest('li');
+    if (empty) empty.remove();
+  }
+
+  function showEmptyIfNeeded() {
+    if (!fileList.querySelector('li[data-file-id]')) {
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="empty-state">
+        <div class="empty-state-icon">📂</div>
+        <p>Aucun fichier pour le moment</p>
+      </div>`;
+      fileList.appendChild(li);
+    }
+  }
+
+  function parseField(val, fallback) {
+    if (val === null || val === undefined) return fallback;
+    if (typeof val !== 'string') return val;
+    try { return JSON.parse(val); } catch { return fallback; }
+  }
+
+  // ── AI data panel ────────────────────────────────────────────────────
+  function buildAIPanel(f) {
+    const entities = parseField(f.ai_entities, []);
+    const keyData  = parseField(f.ai_key_data,  {});
+    const kd = Object.entries(keyData).filter(([,v]) => v && v !== 'N/A' && v !== 'null');
+
+    const panel = document.createElement('div');
+    panel.className = 'ai-data-panel';
+
+    // Text — always show
+    const sec = document.createElement('div');
+    sec.className = 'ai-section';
+    sec.innerHTML = `
+      <div class="ai-section-label">📝 Texte extrait (OCR)</div>
+      <p class="ai-summary-text">${escHtml(f.ai_summary || 'Aucun texte détecté.')}</p>`;
+    panel.appendChild(sec);
+
+    // Entities
+    if (entities.length > 0) {
+      const sec = document.createElement('div');
+      sec.className = 'ai-section';
+      sec.innerHTML = `
+        <div class="ai-section-label">
+          🏷️ Entités détectées
+          <span class="ai-section-count">${entities.length}</span>
+        </div>
+        <div class="ai-tags">
+          ${entities.map(e => `<span class="ai-tag">${escHtml(e)}</span>`).join('')}
+        </div>`;
+      panel.appendChild(sec);
+    }
+
+    // Key data
+    if (kd.length > 0) {
+      const sec = document.createElement('div');
+      sec.className = 'ai-section';
+      sec.innerHTML = `
+        <div class="ai-section-label">
+          🔑 Données clés
+          <span class="ai-section-count">${kd.length}</span>
+        </div>
+        <div class="ai-keydata-grid">
+          ${kd.map(([k,v]) => `
+            <div class="ai-keydata-item">
+              <span class="ai-kd-label">${escHtml(k.replace(/_/g,' '))}</span>
+              <span class="ai-kd-value">${escHtml(String(v))}</span>
+            </div>`).join('')}
+        </div>`;
+      panel.appendChild(sec);
+    }
+
+    return panel;
+  }
+
+  // ── Render file item ─────────────────────────────────────────────────
+  function renderFileItem(f) {
+    const id   = f._id || f.id;
+    const name = f.original_name || f.originalName || f.name || '—';
+    const size = formatBytes(f.size);
+    const date = f.uploaded_at
+      ? new Date(f.uploaded_at).toLocaleDateString('fr-FR')
+      : new Date().toLocaleDateString('fr-FR');
+    const mime  = f.mimetype || '';
+    const ext   = f.extension || '';
+    const icon  = getFileIcon(mime, ext.toUpperCase());
+    const color = getFileColor(mime);
+    const exSt  = f.extraction_status || '';
+    const hasAI = exSt === 'done';
+
+    removeEmptyState();
+
+    const li = document.createElement('li');
+    li.dataset.fileId = id;
+
+    // Badge HTML
+    let badgeHtml = '';
+    if (exSt === 'processing') {
+      badgeHtml = `<span class="ex-badge processing"><span class="ai-spinner"></span> IA en cours...</span>`;
+    } else if (exSt === 'error') {
+      badgeHtml = `<span class="ex-badge warn">⚠️ Erreur extraction</span>`;
+    } else if (exSt === 'no_api_key') {
+      badgeHtml = `<span class="ex-badge warn">⚠️ Clé API manquante</span>`;
+    } else if (hasAI) {
+      badgeHtml = `<span class="ex-badge done">✅ Texte extrait</span>`;
+    }
+
+    let toggleHtml = '';
+    if (hasAI) {
+      toggleHtml = `<button class="btn-ai-toggle" data-ai-id="${escHtml(id)}">
+        <span>📄</span><span>Voir le texte extrait</span><span class="chevron">›</span>
+      </button>`;
+    }
+
+    li.innerHTML = `
+      <div class="file-item-row">
+        <div class="file-icon" style="background:${color}18;color:${color}">${icon}</div>
+        <div class="file-info">
+          <div class="file-name">${escHtml(name)}</div>
+          <div class="file-meta">
+            <span>${escHtml(ext || '—')}</span>
+            <span class="file-meta-sep">•</span>
+            <span>${size}</span>
+            <span class="file-meta-sep">•</span>
+            <span>${date}</span>
+            ${badgeHtml ? `<span class="file-meta-sep">•</span>${badgeHtml}` : ''}
+          </div>
+          ${toggleHtml}
+        </div>
+        <div class="file-actions">
+          <button class="btn-action btn-preview" title="Aperçu"
+            data-id="${escHtml(id)}" data-name="${escHtml(name)}"
+            data-size="${size}" data-date="${date}"
+            data-mime="${escHtml(mime)}" data-ext="${escHtml(ext)}">👁️</button>
+          <button class="btn-action btn-delete" title="Supprimer" data-id="${escHtml(id)}">🗑️</button>
+        </div>
+      </div>`;
+
+    fileList.appendChild(li);
+    updateUI();
+    return li;
+  }
+
+  // ── Load files ───────────────────────────────────────────────────────
+  async function loadFiles() {
+    if (!getToken()) return;
+    try {
+      const res = await fetch(API_FILES, { headers: authHeaders() });
+      if (res.status === 401) { window.location.href = 'Login.html'; return; }
+      if (!res.ok) return;
+      const files = await res.json();
+
+      // Remove existing server items (keep temp uploads)
+      fileList.querySelectorAll('li[data-file-id]').forEach(el => el.remove());
+      fileList.querySelector('.empty-state')?.closest('li')?.remove();
+
+      if (files.length === 0) {
+        showEmptyIfNeeded();
+      } else {
+        files.forEach(f => renderFileItem(f));
+      }
+      updateUI();
+    } catch (err) {
+      console.error('Erreur chargement fichiers', err);
+    }
+  }
+
+  // ── Upload ───────────────────────────────────────────────────────────
+  function uploadFile(file) {
+    const tempId = 'tmp_' + Math.random().toString(36).substr(2,9);
+    const size   = formatBytes(file.size);
+    const ext    = file.name.split('.').pop().toUpperCase();
+    const mime   = file.type || '';
+    const icon   = getFileIcon(mime, ext);
+    const color  = getFileColor(mime);
+    const date   = new Date().toLocaleDateString('fr-FR');
+
+    removeEmptyState();
+    const li = document.createElement('li');
+    li.dataset.tempId = tempId;
+    li.innerHTML = `
+      <div class="file-item-row">
+        <div class="file-icon" style="background:${color}18;color:${color}">${icon}</div>
+        <div class="file-info">
+          <div class="file-name">${escHtml(file.name)}</div>
+          <div class="file-meta">
+            <span>${escHtml(ext)}</span>
+            <span class="file-meta-sep">•</span>
+            <span>${size}</span>
+            <span class="file-meta-sep">•</span>
+            <span>${date}</span>
+          </div>
+          <div class="progress-container">
+            <div class="progress-bar" id="pb_${tempId}" style="width:0%"></div>
+          </div>
+        </div>
+        <div class="file-actions">
+          <button class="btn-action" disabled style="opacity:0.35">👁️</button>
+          <button class="btn-action" disabled style="opacity:0.35">🗑️</button>
+        </div>
+      </div>`;
+    fileList.appendChild(li);
+    updateUI();
+
+    const formData = new FormData();
+    formData.append('file', file);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_FILES}/upload`);
+    xhr.setRequestHeader('Authorization', `Bearer ${getToken()}`);
+
+    xhr.upload.onprogress = e => {
+      if (!e.lengthComputable) return;
+      const bar = document.getElementById(`pb_${tempId}`);
+      if (bar) bar.style.width = Math.round(e.loaded * 100 / e.total) + '%';
+    };
+
+    xhr.onload = () => {
+      li.remove();
+      if (xhr.status >= 200 && xhr.status < 300) {
+        const result = JSON.parse(xhr.responseText);
+        renderFileItem(result);
+        localStorage.setItem('docextract_last_upload', Date.now().toString());
+        if (result.extraction_status === 'processing') pollExtraction(result.id);
+      } else {
+        const errLi = document.createElement('li');
+        errLi.innerHTML = `<div class="file-item-row">
+          <div class="file-icon" style="background:#fee2e2;color:#ef4444">❌</div>
+          <div class="file-info">
+            <div class="file-name" style="color:#ef4444">${escHtml(file.name)} — Erreur upload</div>
+          </div>
+        </div>`;
+        fileList.appendChild(errLi);
+        setTimeout(() => { errLi.remove(); updateUI(); }, 4000);
+      }
+      updateUI();
+    };
+
+    xhr.onerror = () => { li.remove(); updateUI(); };
+    xhr.send(formData);
+  }
+
+  function processFiles(files) { [...files].forEach(uploadFile); }
+
+  // ── Poll extraction status ───────────────────────────────────────────
+  function pollExtraction(fileId) {
+    let attempts = 0;
+    const poll = async () => {
+      if (attempts++ >= 60) return;
+      try {
+        const res = await fetch(`${API_FILES}/${fileId}/extraction`, { headers: authHeaders() });
+        if (!res.ok) { setTimeout(poll, 3000); return; }
+        const data = await res.json();
+        if (data.status !== 'processing') {
+          loadFiles();
+          return;
+        }
+      } catch {}
+      setTimeout(poll, 3000);
+    };
+    setTimeout(poll, 3000);
+  }
+
+  // ── Delete ───────────────────────────────────────────────────────────
+  let pendingDeleteId = null;
+
+  async function deleteFile(id) {
+    try {
+      const res = await fetch(`${API_FILES}/${id}`, {
+        method:'DELETE', headers: authHeaders()
+      });
+      if (res.ok) {
+        const el = fileList.querySelector(`li[data-file-id="${id}"]`);
+        if (el) el.remove();
+        showEmptyIfNeeded();
+        updateUI();
+      }
+    } catch (err) { console.error('Erreur suppression', err); }
+  }
+
+  document.getElementById('deleteConfirmBtn').addEventListener('click', () => {
+    if (pendingDeleteId) deleteFile(pendingDeleteId);
+    document.getElementById('deleteModal').classList.remove('open');
+    pendingDeleteId = null;
+  });
+  document.getElementById('deleteCancelBtn').addEventListener('click', () => {
+    document.getElementById('deleteModal').classList.remove('open');
+    pendingDeleteId = null;
+  });
+
+  // ── AI toggle ────────────────────────────────────────────────────────
+  const aiPanelMap = {};
+
+  fileList.addEventListener('click', e => {
+    // AI toggle
+    const aiBtn = e.target.closest('.btn-ai-toggle');
+    if (aiBtn) {
+      const id = aiBtn.dataset.aiId;
+      const li = fileList.querySelector(`li[data-file-id="${id}"]`);
+      if (!li) return;
+      const isOpen = aiBtn.classList.contains('open');
+      if (isOpen) {
+        aiBtn.classList.remove('open');
+        aiBtn.querySelector('span:nth-child(2)').textContent = 'Voir le texte extrait';
+        aiPanelMap[id]?.remove();
+        delete aiPanelMap[id];
+      } else {
+        aiBtn.classList.add('open');
+        aiBtn.querySelector('span:nth-child(2)').textContent = 'Masquer le texte extrait';
+        fetch(`${API_FILES}/${id}/extraction`, { headers: authHeaders() })
+          .then(r => r.ok ? r.json() : null)
+          .then(f => {
+            if (!f) return;
+            const panel = buildAIPanel(f);
+            li.appendChild(panel);
+            aiPanelMap[id] = panel;
+          });
+      }
+      return;
+    }
+
+    // Delete
+    const delBtn = e.target.closest('.btn-delete[data-id]');
+    if (delBtn) {
+      pendingDeleteId = delBtn.dataset.id;
+      document.getElementById('deleteModal').classList.add('open');
+      return;
+    }
+
+    // Preview
+    const prevBtn = e.target.closest('.btn-preview[data-id]');
+    if (!prevBtn) return;
+
+    const { id, name, size, date, mime, ext } = prevBtn.dataset;
+    document.getElementById('modalFileName').textContent = name;
+    document.getElementById('modalFileMeta').textContent =
+      `Type : ${ext} · Taille : ${size} · Ajouté le : ${date}`;
+
+    const modalPreview = document.getElementById('modalPreview');
+    modalPreview.innerHTML = '<div class="no-preview">Chargement...</div>';
+
+    const fileUrl   = `${API_FILES}/${id}/data?token=${encodeURIComponent(getToken())}`;
+    const lowerExt  = name.split('.').pop().toLowerCase();
+    const TEXT_EXTS = ['txt','csv','json','xml','html','htm','js','ts','css','md','log',
+                       'yaml','yml','ini','env','py','java','c','cpp','sh','bat'];
+
+    if (mime.startsWith('image/')) {
+      modalPreview.innerHTML = `<img src="${fileUrl}" alt="${escHtml(name)}">`;
+    } else if (mime === 'application/pdf') {
+      modalPreview.innerHTML = `<iframe src="${fileUrl}"></iframe>`;
+    } else if (mime.startsWith('video/')) {
+      modalPreview.innerHTML = `<video src="${fileUrl}" controls></video>`;
+    } else if (mime.startsWith('audio/')) {
+      modalPreview.innerHTML = `<audio src="${fileUrl}" controls></audio>`;
+    } else if (mime.startsWith('text/') || TEXT_EXTS.includes(lowerExt)) {
+      fetch(fileUrl, { headers: authHeaders() })
+        .then(r => r.text())
+        .then(text => {
+          const pre = document.createElement('pre');
+          pre.textContent = text;
+          modalPreview.innerHTML = '';
+          modalPreview.appendChild(pre);
+        })
+        .catch(() => {
+          modalPreview.innerHTML = `<div class="no-preview">❌ Impossible de charger le fichier.</div>`;
+        });
+    } else {
+      modalPreview.innerHTML = `<div class="no-preview">🔍 Aperçu non disponible pour ce type de fichier (<strong>${escHtml(ext)}</strong>).</div>`;
+    }
+
+    document.getElementById('previewModal').classList.add('open');
+  });
+
+  // Close modals
+  const previewModal = document.getElementById('previewModal');
+  document.getElementById('modalClose').addEventListener('click', () => {
+    previewModal.classList.remove('open');
+    document.getElementById('modalPreview').innerHTML = '';
+  });
+  previewModal.addEventListener('click', e => {
+    if (e.target === previewModal) {
+      previewModal.classList.remove('open');
+      document.getElementById('modalPreview').innerHTML = '';
+    }
+  });
+  document.getElementById('deleteModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('deleteModal')) {
+      document.getElementById('deleteModal').classList.remove('open');
+      pendingDeleteId = null;
+    }
+  });
+
+  // Clear all
+  document.getElementById('btn-clear-all').addEventListener('click', async () => {
+    const ids = [...fileList.querySelectorAll('li[data-file-id]')]
+      .map(el => el.dataset.fileId);
+    await Promise.all(ids.map(id => fetch(`${API_FILES}/${id}`, {
+      method:'DELETE', headers: authHeaders()
+    })));
+    await loadFiles();
+  });
+
+  // Drag & drop
+  ['dragenter','dragover','dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, e => { e.preventDefault(); e.stopPropagation(); })
+  );
+  ['dragenter','dragover'].forEach(ev =>
+    dropZone.addEventListener(ev, () => dropZone.classList.add('dragover'))
+  );
+  ['dragleave','drop'].forEach(ev =>
+    dropZone.addEventListener(ev, () => dropZone.classList.remove('dragover'))
+  );
+  dropZone.addEventListener('drop', e => processFiles(e.dataTransfer.files));
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', e => { processFiles(e.target.files); e.target.value=''; });
+
+  // Load & sync
+  loadFiles();
+  window.addEventListener('focus', loadFiles);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadFiles(); });
+  window.addEventListener('storage', e => { if (e.key === 'docextract_last_upload') loadFiles(); });
+</script>
+</body>
+</html>
